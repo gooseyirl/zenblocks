@@ -1,0 +1,46 @@
+# Android
+*.iml
+.gradle/
+.idea/
+local.properties
+*.apk
+*.aar
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+build/
+release/
+.externalNativeBuild
+.cxx/
+proguard/
+captures/
+android/app/release/
+
+# Keystore files — never commit these
+*.jks
+*.keystore
+*keystore*
+
+# iOS
+ios/DerivedData/
+ios/*.xcworkspace
+ios/**/*.xcuserstate
+ios/**/xcuserdata/
+*.mobileprovision
+
+# General
+*.log
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+google-services.json
+*.hprof

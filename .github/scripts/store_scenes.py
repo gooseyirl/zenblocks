@@ -51,6 +51,20 @@ SCENES = {
                ".1......",
                "11...55."],
         tray="0:1,9:2,3:3", phase=0.45),
+    # All the level's pieces placed: the bar glows until the next clear.
+    # Not a store screenshot (taken to check the glow, then deleted).
+    "finishing": dict(
+        format="v4", length=100,
+        level=4, placed=100, score=2050, total=6900, best=2400, lines=27, time=198000, fastest=301000,
+        board=["........",
+               "..33....",
+               "..3.....",
+               ".....44.",
+               "1....4..",
+               "11......",
+               "2222222.",
+               "55.66..."],
+        tray="0:1,9:2,3:3", phase=0.3),
     # Settings open over a game.
     "settings": dict(
         level=3, placed=28, score=610, total=3890, best=1450, lines=9, time=80000, fastest=301000,
@@ -70,9 +84,16 @@ def prefs(scene, out):
     s = SCENES[scene]
     board = "".join(s["board"])
     assert len(board) == 64, scene
-    game = "|".join(str(x) for x in [
-        "v2", s["level"], s["placed"], s["score"], s["total"], s["best"], 0, 0, s["lines"],
-        board, s["tray"], s["time"], s["fastest"]])
+    if s.get("format") == "v4":
+        # v4|level|placed|levelScore|total|combo|movesSinceClear|lines|board|tray|levelTimeMs|length|records|complete
+        game = "|".join(str(x) for x in [
+            "v4", s["level"], s["placed"], s["score"], s["total"], 0, 0, s["lines"],
+            board, s["tray"], s["time"], s["length"],
+            f"{s['length']}:{s['best']}:{s['fastest']}", 0])
+    else:
+        game = "|".join(str(x) for x in [
+            "v2", s["level"], s["placed"], s["score"], s["total"], s["best"], 0, 0, s["lines"],
+            board, s["tray"], s["time"], s["fastest"]])
     xml = f"""<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <string name="game">{escape(game)}</string>

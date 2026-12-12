@@ -147,7 +147,7 @@ class GameView @JvmOverloads constructor(
             }
         } else {
             val side = min(w - 2 * pad, (h - 3 * pad) * 0.70f)
-            val trayHeight = min(h - side - 3 * pad, side * 0.42f)
+            val trayHeight = min(h - side - 3 * pad, side * 0.52f)
             val totalHeight = side + pad + trayHeight
             val top = max(pad * 0.5f, (h - totalHeight) / 2 - pad)
             boardRect.set((w - side) / 2, top, (w + side) / 2, top + side)

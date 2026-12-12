@@ -56,6 +56,7 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
           script: bash .github/scripts/launch_check.sh
 

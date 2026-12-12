@@ -4,7 +4,15 @@
 set -u
 PKG=com.gooseco.zenblocks
 mkdir -p screenshots
-shot() { adb exec-out screencap -p > "screenshots/$1.png" || true; }
+shot() {
+  adb exec-out screencap -p > "screenshots/$1.png" || return 0
+  # Also print a small JPEG into the log, so the screenshots can be looked at
+  # from places that can read logs but not download artifacts.
+  if command -v convert >/dev/null; then
+    convert "screenshots/$1.png" -resize 360x -quality 70 "screenshots/$1.jpg" &&
+      echo "SHOT $1 $(base64 -w0 "screenshots/$1.jpg")"
+  fi
+}
 check() {
   echo "----- crash buffer ($1) -----"
   adb logcat -d -b crash | tee -a crash.txt

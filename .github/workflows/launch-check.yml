@@ -29,6 +29,11 @@ jobs:
           java-version: '21'
 
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          # By default only main writes the Gradle cache, so branch builds
+          # re-download every dependency and sometimes hit Maven Central's
+          # rate limit (HTTP 429). Let branch builds save their own cache too.
+          cache-read-only: false
 
       - name: Build the release APK with a throwaway signing key
         working-directory: android

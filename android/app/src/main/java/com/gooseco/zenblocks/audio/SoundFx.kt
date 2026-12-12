@@ -65,16 +65,19 @@ class SoundFx(private val context: Context, set: SoundSet) {
         pool.setOnLoadCompleteListener { _, id, status ->
             if (status == 0 && id == previewId) {
                 previewId = 0
-                play(id, 0.9f, 1f)
+                play(id, 0.9f, 1f, preview = true)
             }
         }
         load(set)
     }
 
-    /** Switches to [newSet] and plays its clear sound as a preview once it has loaded. */
+    /**
+     * Switches to [newSet] and plays its clear sound as a preview once it has
+     * loaded. The preview plays even with sound off: the player asked to hear it.
+     */
     fun changeSet(newSet: SoundSet) {
         if (newSet == set) {
-            play(clear2, 0.9f, 1f)
+            play(clear2, 0.9f, 1f, preview = true)
             return
         }
         listOf(place, clear1, clear2, clear3, boardClear, levelComplete).forEach { pool.unload(it) }
@@ -118,8 +121,8 @@ class SoundFx(private val context: Context, set: SoundSet) {
         handler.postDelayed(block, ms)
     }
 
-    private fun play(id: Int, volume: Float, rate: Float) {
-        if (!enabled || id == 0) return
+    private fun play(id: Int, volume: Float, rate: Float, preview: Boolean = false) {
+        if (!(enabled || preview) || id == 0) return
         pool.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f))
     }
 

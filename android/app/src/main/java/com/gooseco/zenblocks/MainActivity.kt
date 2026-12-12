@@ -1,16 +1,21 @@
 package com.gooseco.zenblocks
 
 import android.animation.ValueAnimator
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
@@ -27,6 +32,8 @@ import com.gooseco.zenblocks.game.GameState
 import com.gooseco.zenblocks.game.MoveResult
 import com.gooseco.zenblocks.settings.Prefs
 import com.gooseco.zenblocks.ui.GameView
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.NumberFormat
 import kotlin.math.min
@@ -172,13 +179,19 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         }
     }
 
-    private fun applyBackground() {
+    /** The top colour the background is showing right now. */
+    private fun currentBackgroundColor(): Int {
         val static = prefs.backgroundStatic
-        val top = if (static in BackgroundCycle.colors.indices) BackgroundCycle.colors[static]
+        return if (static in BackgroundCycle.colors.indices) BackgroundCycle.colors[static]
         else BackgroundCycle.colorAt(shownPhase)
+    }
+
+    private fun applyBackground() {
+        val top = currentBackgroundColor()
         val bottom = ColorUtils.blendARGB(top, Color.WHITE, 0.09f)
         background.colors = intArrayOf(top, bottom)
         binding.gameView.setSurfaceColor(top)
+        settingsSheet?.matchBackground(top)
     }
 
     // ---------------------------------------------------------------- HUD and levels
@@ -250,54 +263,127 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         getString(R.string.background_sandstone), getString(R.string.background_twilight),
     )
 
+    /** The settings sheet while it's open, so it can follow the background colour. */
+    private var settingsSheet: SettingsSheet? = null
+
+    private class SettingsSheet(val dialog: BottomSheetDialog, val view: DialogSettingsBinding) {
+        /** Tints the sheet a deeper shade of whatever colour the background is showing. */
+        fun matchBackground(color: Int) {
+            val surface = ColorUtils.blendARGB(color, Color.BLACK, 0.28f)
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.backgroundTintList = ColorStateList.valueOf(surface)
+        }
+    }
+
     private fun showSettings() {
+        if (settingsSheet != null) return
         val view = DialogSettingsBinding.inflate(layoutInflater)
+        val dialog = BottomSheetDialog(this)
+        dialog.setContentView(view.root)
+        val sheet = SettingsSheet(dialog, view)
+        settingsSheet = sheet
+        dialog.behavior.apply {
+            state = BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+        }
+        dialog.setOnDismissListener { if (settingsSheet === sheet) settingsSheet = null }
+
+        // Sound and touch
         view.soundSwitch.isChecked = prefs.soundOn
         view.hapticsSwitch.isChecked = prefs.hapticsOn
-        view.soundSwitch.setOnCheckedChangeListener { _, on -> prefs.soundOn = on; sounds.enabled = on }
-        view.hapticsSwitch.setOnCheckedChangeListener { _, on -> prefs.hapticsOn = on }
-        fun refreshValues() {
-            view.soundStyleValue.setText(sounds.set.label)
-            view.backgroundValue.text = backgroundLabels()[prefs.backgroundStatic + 1]
+        view.soundSwitch.setOnCheckedChangeListener { _, on ->
+            prefs.soundOn = on
+            sounds.enabled = on
+            refreshSettings()
         }
-        refreshValues()
-        view.restartButton.isEnabled = !game.isLevelComplete
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings)
-            .setView(view.root)
-            .setPositiveButton(R.string.close, null)
-            .show()
-        view.soundStyleRow.setOnClickListener { chooseSoundSet { refreshValues() } }
-        view.backgroundRow.setOnClickListener { chooseBackground { refreshValues() } }
-        view.howToPlayButton.setOnClickListener { dialog.dismiss(); showHowToPlay() }
-        view.restartButton.setOnClickListener { dialog.dismiss(); confirmRestart() }
+        view.hapticsSwitch.setOnCheckedChangeListener { _, on ->
+            prefs.hapticsOn = on
+            if (on) view.hapticsSwitch.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+
+        // Sound style: tapping a tile plays it, so the sets are easy to compare.
+        soundTiles(view).forEach { (tile, set) ->
+            tile.contentDescription = getString(set.label)
+            tile.setOnClickListener {
+                prefs.soundSet = set.ordinal
+                sounds.changeSet(set)
+                refreshSettings()
+            }
+        }
+
+        // Background swatches: "shifting" first, then the still colours.
+        val labels = backgroundLabels()
+        val size = (44 * resources.displayMetrics.density).toInt()
+        for (i in labels.indices) {
+            val swatch = ImageView(this).apply {
+                contentDescription = labels[i]
+                isClickable = true
+                isFocusable = true
+                scaleType = ImageView.ScaleType.CENTER
+                if (i == 0) {
+                    setImageResource(R.drawable.ic_drift)
+                    imageTintList = ColorStateList.valueOf(getColor(R.color.text_primary))
+                }
+                setOnClickListener {
+                    prefs.backgroundStatic = i - 1
+                    shownPhase = prefs.backgroundPhase
+                    applyBackground()
+                    refreshSettings()
+                }
+            }
+            val cell = FrameLayout(this).apply { addView(swatch, FrameLayout.LayoutParams(size, size, Gravity.CENTER)) }
+            view.backgroundSwatches.addView(cell, LinearLayout.LayoutParams(0, size + size / 4, 1f))
+        }
+
+        // Play
+        view.howToPlayRow.setOnClickListener { dialog.dismiss(); showHowToPlay() }
+        view.restartRow.setOnClickListener { dialog.dismiss(); confirmRestart() }
+
+        refreshSettings()
+        dialog.show()
     }
 
-    private fun chooseSoundSet(onChanged: () -> Unit) {
-        val sets = SoundSet.entries
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.setting_sounds)
-            .setSingleChoiceItems(sets.map { getString(it.label) }.toTypedArray(), sounds.set.ordinal) { _, which ->
-                // Picking one plays a preview, so it's easy to compare.
-                prefs.soundSet = which
-                sounds.changeSet(sets[which])
-                onChanged()
-            }
-            .setPositiveButton(R.string.ok, null)
-            .show()
-    }
+    private fun soundTiles(view: DialogSettingsBinding): List<Pair<View, SoundSet>> = listOf(
+        view.soundWood to SoundSet.WOOD,
+        view.soundChimes to SoundSet.CHIMES,
+        view.soundBowls to SoundSet.BOWLS,
+    )
 
-    private fun chooseBackground(onChanged: () -> Unit) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.setting_background)
-            .setSingleChoiceItems(backgroundLabels(), prefs.backgroundStatic + 1) { _, which ->
-                prefs.backgroundStatic = which - 1
-                shownPhase = prefs.backgroundPhase
-                applyBackground()
-                onChanged()
+    /** Brings the open settings sheet up to date with the current settings and background. */
+    private fun refreshSettings() {
+        val sheet = settingsSheet ?: return
+        val view = sheet.view
+        sheet.matchBackground(currentBackgroundColor())
+
+        soundTiles(view).forEach { (tile, set) -> tile.isSelected = set == sounds.set }
+        view.soundStyles.alpha = if (prefs.soundOn) 1f else 0.55f
+        view.soundMutedHint.visibility = if (prefs.soundOn) View.GONE else View.VISIBLE
+
+        val chosen = prefs.backgroundStatic + 1
+        view.backgroundValue.text = backgroundLabels()[chosen]
+        view.backgroundHint.setText(if (chosen == 0) R.string.background_shifting_hint else R.string.background_static_hint)
+        val density = resources.displayMetrics.density
+        for (i in 0 until view.backgroundSwatches.childCount) {
+            val swatch = (view.backgroundSwatches.getChildAt(i) as ViewGroup).getChildAt(0)
+            val selected = i == chosen
+            swatch.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                if (i == 0) {
+                    gradientType = GradientDrawable.SWEEP_GRADIENT
+                    colors = BackgroundCycle.colors + BackgroundCycle.colors[0]
+                } else {
+                    setColor(BackgroundCycle.colors[i - 1])
+                }
+                if (selected) setStroke((2 * density).toInt(), getColor(R.color.accent))
+                else setStroke((1 * density).toInt(), getColor(R.color.settings_hairline))
             }
-            .setPositiveButton(R.string.ok, null)
-            .show()
+            swatch.isSelected = selected
+            val scale = if (selected) 1f else 0.82f
+            swatch.animate().scaleX(scale).scaleY(scale).setDuration(220).start()
+        }
+
+        view.restartRow.isEnabled = !game.isLevelComplete
+        view.restartRow.alpha = if (game.isLevelComplete) 0.4f else 1f
     }
 
     private fun showHowToPlay() {

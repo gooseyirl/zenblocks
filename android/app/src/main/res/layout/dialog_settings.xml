@@ -1,82 +1,203 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The settings sheet. Its background is a tint of the current background colour, set in code. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="8dp">
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/soundSwitch"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="@string/setting_sound"
-        android:textSize="16sp" />
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/hapticsSwitch"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="@string/setting_haptics"
-        android:textSize="16sp" />
+    android:clipToPadding="false"
+    android:overScrollMode="never">
 
     <LinearLayout
-        android:id="@+id/soundStyleRow"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/setting_sounds"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp" />
-        <TextView
-            android:id="@+id/soundStyleValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/accent"
-            android:textSize="14sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/backgroundRow"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/setting_background"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp" />
-        <TextView
-            android:id="@+id/backgroundValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/accent"
-            android:textSize="14sp" />
-    </LinearLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/howToPlayButton"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:paddingHorizontal="0dp"
-        android:text="@string/how_to_play" />
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/restartButton"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="0dp"
-        android:text="@string/restart_level" />
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/sheet_handle" />
 
-</LinearLayout>
+        <TextView
+            android:id="@+id/settingsTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:accessibilityHeading="true"
+            android:fontFamily="sans-serif-light"
+            android:letterSpacing="0.02"
+            android:text="@string/settings"
+            android:textColor="@color/text_primary"
+            android:textSize="30sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/settings_subtitle"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <!-- Sound and touch -->
+        <TextView
+            style="@style/ZenSettingsSection"
+            android:text="@string/settings_section_feel" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_settings_group"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/soundSwitch"
+                style="@style/ZenSettingsSwitch"
+                android:text="@string/setting_sound" />
+
+            <View style="@style/ZenSettingsHairline" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/hapticsSwitch"
+                style="@style/ZenSettingsSwitch"
+                android:text="@string/setting_haptics" />
+        </LinearLayout>
+
+        <!-- Sound style: three tiles, tapping one plays it. -->
+        <TextView
+            style="@style/ZenSettingsSection"
+            android:text="@string/settings_section_sound_style" />
+
+        <LinearLayout
+            android:id="@+id/soundStyles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/soundWood"
+                style="@style/ZenSettingsOption"
+                android:layout_marginEnd="6dp">
+                <ImageView
+                    style="@style/ZenSettingsOptionIcon"
+                    android:src="@drawable/ic_sound_wood" />
+                <TextView
+                    style="@style/ZenSettingsOptionLabel"
+                    android:text="@string/sound_set_wood" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/soundChimes"
+                style="@style/ZenSettingsOption"
+                android:layout_marginHorizontal="6dp">
+                <ImageView
+                    style="@style/ZenSettingsOptionIcon"
+                    android:src="@drawable/ic_sound_chimes" />
+                <TextView
+                    style="@style/ZenSettingsOptionLabel"
+                    android:text="@string/sound_set_chimes" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/soundBowls"
+                style="@style/ZenSettingsOption"
+                android:layout_marginStart="6dp">
+                <ImageView
+                    style="@style/ZenSettingsOptionIcon"
+                    android:src="@drawable/ic_sound_bowl" />
+                <TextView
+                    style="@style/ZenSettingsOptionLabel"
+                    android:text="@string/sound_set_bowls" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/soundMutedHint"
+            style="@style/ZenSettingsHint"
+            android:text="@string/sound_style_muted_hint"
+            android:visibility="gone" />
+
+        <!-- Background: drifting, or one still colour. Swatches are added in code. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="true"
+            android:orientation="horizontal">
+            <TextView
+                style="@style/ZenSettingsSection"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/settings_section_background" />
+            <TextView
+                android:id="@+id/backgroundValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/backgroundSwatches"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+
+        <TextView
+            android:id="@+id/backgroundHint"
+            style="@style/ZenSettingsHint" />
+
+        <!-- Play -->
+        <TextView
+            style="@style/ZenSettingsSection"
+            android:text="@string/settings_section_play" />
+
+        <LinearLayout
+            android:id="@+id/playGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_settings_group"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/howToPlayRow"
+                style="@style/ZenSettingsRow">
+                <TextView
+                    style="@style/ZenSettingsRowText"
+                    android:text="@string/how_to_play" />
+                <ImageView
+                    style="@style/ZenSettingsChevron" />
+            </LinearLayout>
+
+            <View
+                style="@style/ZenSettingsHairline"
+                android:layout_marginHorizontal="18dp" />
+
+            <LinearLayout
+                android:id="@+id/restartRow"
+                style="@style/ZenSettingsRow">
+                <TextView
+                    style="@style/ZenSettingsRowText"
+                    android:text="@string/restart_level" />
+                <ImageView
+                    style="@style/ZenSettingsChevron" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:letterSpacing="0.04"
+            android:text="@string/settings_tagline"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:textStyle="italic" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

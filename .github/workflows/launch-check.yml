@@ -45,7 +45,7 @@ jobs:
           cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/mapping.txt"
 
       - name: Pillow (shrinks screenshots for the log)
-        run: python3 -m pip install --quiet --user pillow || true
+        run: python3 -m pip install --quiet --user --break-system-packages pillow || python3 -m pip install --quiet --user pillow || true
 
       - name: Enable KVM
         run: |

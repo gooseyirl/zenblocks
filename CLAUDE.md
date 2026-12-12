@@ -19,7 +19,7 @@ Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.
 ## Code map (`android/app/src/main/java/com/gooseco/zenblocks/`)
 
 - `game/` pure Kotlin, no Android imports (unit-testable on the JVM):
-  - `Shape.kt` piece catalogue (`Shapes.all`; ids are saved, so only append)
+  - `Shape.kt` piece catalogue (`Shapes.all`; ids are saved, so only append). `Shapes.main` (classic four-block pieces, straight five, 2x3) is what is dealt; `Shapes.fallback` only when none of those fits
   - `Board.kt` grid, placement, line clears, preview of clears
   - `PieceGenerator.kt` deals sets that fit; `replacementFor` swaps a piece that no longer fits
   - `GameState.kt` tray, level (`piecesPerLevel`: 25/50/100), scoring, combo, level time; calls `ensurePlayable()` after every move

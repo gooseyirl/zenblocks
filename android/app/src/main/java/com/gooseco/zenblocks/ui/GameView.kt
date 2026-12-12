@@ -159,7 +159,7 @@ class GameView @JvmOverloads constructor(
         }
         cell = boardRect.width() / boardSize
         val slot = slotRects[0]
-        trayCell = min(cell * 0.58f, min(slot.width(), slot.height()) / 5.4f)
+        trayCell = min(cell * 0.62f, min(slot.width(), slot.height()) / 5.2f)
         textPaint.textSize = cell * 0.55f
         // A rotation mid-drag would leave the piece in a stale place.
         dragSlot = -1; ghostRow = -1; returning = null

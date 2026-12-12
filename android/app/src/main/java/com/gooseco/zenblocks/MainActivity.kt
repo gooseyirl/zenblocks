@@ -101,9 +101,10 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         }
         if (result.boardCleared) sounds.boardClear()
         updateHud()
+        // Save after every move: a killed app (or force stop) doesn't always get onPause.
+        save()
         if (result.levelComplete) {
             sounds.levelComplete()
-            save()
             binding.gameView.postDelayed({ showLevelComplete(animate = true) }, 1100)
         }
     }

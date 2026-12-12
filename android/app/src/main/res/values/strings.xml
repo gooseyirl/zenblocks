@@ -6,6 +6,7 @@
     <string name="score_label">Score</string>
     <string name="best_label">Best level</string>
     <string name="pieces_progress">%1$d / %2$d pieces</string>
+    <string name="pieces_finishing">Clear a line to finish the level</string>
     <string name="settings">Settings</string>
     <string name="hint_drag">Drag a piece onto the board</string>
     <string name="combo">Combo ×%1$d</string>
@@ -50,7 +51,7 @@
     <string name="level_length_next_hint">Starts with your next level.</string>
     <string name="settings_tagline">No winning. No losing. Just calm.</string>
     <string name="how_to_play">How to play</string>
-    <string name="how_to_play_text">Drag pieces from the tray onto the board. Fill a whole row or column to clear it.\n\nThere is no game over: every piece you are given always has a place to go. If a piece stops fitting, it quietly changes into one that does.\n\nPlace 50, 100 or 200 pieces to finish a level (Short, Medium or Long in Settings). Clear lines in a row for a combo, and empty the whole board for a big bonus.\n\nThe background drifts to a new colour with every line you clear, and moves on further with each level. You can pick a fixed colour in Settings.</string>
+    <string name="how_to_play_text">Drag pieces from the tray onto the board. Fill a whole row or column to clear it.\n\nThere is no game over: every piece you are given always has a place to go. If a piece stops fitting, it quietly changes into one that does.\n\nPlace 50, 100 or 200 pieces (Short, Medium or Long in Settings), then clear one more line to finish the level. Clear lines in a row for a combo, and empty the whole board for a big bonus.\n\nThe background drifts to a new colour with every line you clear, and moves on further with each level. You can pick a fixed colour in Settings.</string>
     <string name="restart_level">Restart level</string>
     <string name="restart_level_confirm">Start this level again from an empty board? This level\'s score is lost.</string>
     <string name="cancel">Cancel</string>

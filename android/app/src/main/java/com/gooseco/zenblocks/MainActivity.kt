@@ -201,8 +201,10 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.scoreText.text = numbers.format(game.levelScore)
         binding.bestText.text = numbers.format(maxOf(game.bestLevelScore, game.levelScore))
         binding.levelProgress.max = game.piecesPerLevel
-        binding.levelProgress.setProgressCompat(game.placedInLevel, true)
-        binding.progressText.text = getString(R.string.pieces_progress, game.placedInLevel, game.piecesPerLevel)
+        binding.levelProgress.setProgressCompat(minOf(game.placedInLevel, game.piecesPerLevel), true)
+        binding.progressText.text =
+            if (game.isFinishing) getString(R.string.pieces_finishing)
+            else getString(R.string.pieces_progress, game.placedInLevel, game.piecesPerLevel)
     }
 
     /**

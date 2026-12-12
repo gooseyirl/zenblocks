@@ -22,7 +22,8 @@ class MoveResult(
 /**
  * A whole game: the board, the tray of three pieces, the level and score.
  * A level is [piecesPerLevel] pieces placed (short, medium or long; see
- * [LEVEL_LENGTHS]). There is no game over.
+ * [LEVEL_LENGTHS]), then ends on the next move that clears a line. There is
+ * no game over.
  */
 class GameState(
     val board: Board = Board(),
@@ -54,7 +55,14 @@ class GameState(
     /** Quickest completed level of the current length, or 0 if none yet. */
     val fastestLevelMs: Long get() = fastestTimes[piecesPerLevel] ?: 0L
 
-    val isLevelComplete: Boolean get() = placedInLevel >= piecesPerLevel
+    /**
+     * Set once [piecesPerLevel] pieces are down and a move then clears a line:
+     * a level always ends on a clear.
+     */
+    var isLevelComplete = false; internal set
+
+    /** All the level's pieces are placed; the level ends with the next clear. */
+    val isFinishing: Boolean get() = !isLevelComplete && placedInLevel >= piecesPerLevel
 
     /** Deals the first tray if it is empty (a new game). */
     fun start() {
@@ -94,6 +102,7 @@ class GameState(
         levelScore += points
         totalScore += points
 
+        if (placedInLevel >= piecesPerLevel && lines > 0) isLevelComplete = true
         val complete = isLevelComplete
         var newSet = false
         var replaced = emptyList<Int>()
@@ -135,6 +144,7 @@ class GameState(
     private fun resetLevel(length: Int) {
         piecesPerLevel = validLength(length)
         placedInLevel = 0
+        isLevelComplete = false
         levelScore = 0
         linesInLevel = 0
         levelTimeMs = 0
@@ -146,7 +156,7 @@ class GameState(
     }
 
     private fun deal() {
-        generator.nextSet(board, TRAY_SIZE).forEachIndexed { i, p -> tray[i] = p }
+        generator.nextSet(board, TRAY_SIZE, finishing = isFinishing).forEachIndexed { i, p -> tray[i] = p }
     }
 
     /** Swaps any tray piece that has nowhere to go. Returns the swapped slots. */
@@ -168,13 +178,15 @@ class GameState(
         combo: Int, movesSinceClear: Int, lines: Int, tray: List<Piece?>,
         levelTimeMs: Long, length: Int,
         bests: Map<Int, Int>, fastest: Map<Int, Long>,
+        complete: Boolean,
     ) {
         this.piecesPerLevel = validLength(length)
         this.levelTimeMs = levelTimeMs.coerceAtLeast(0)
         bestScores.clear(); bests.forEach { (k, v) -> if (v > 0) bestScores[k] = v }
         fastestTimes.clear(); fastest.forEach { (k, v) -> if (v > 0) fastestTimes[k] = v }
         this.level = level.coerceAtLeast(1)
-        this.placedInLevel = placed.coerceIn(0, piecesPerLevel)
+        this.placedInLevel = placed.coerceAtLeast(0)
+        this.isLevelComplete = complete && placedInLevel >= piecesPerLevel
         this.levelScore = levelScore.coerceAtLeast(0)
         this.totalScore = total.coerceAtLeast(0)
         this.combo = combo.coerceAtLeast(0)

@@ -39,21 +39,37 @@ origin v2.3.6`) runs the same workflow and uploads to the `internal` track.
 
 ## First release of a new app
 
-Google Play only lets the API upload to an app that already exists, so the
-very first time:
+Google Play's API can't create an app or fill in its policy forms, so the
+very first release needs a few steps in Play Console. Do the one-time setup
+below (keystore, service account, secrets) first.
 
-1. In Play Console, **Create app** named Zen Blocks (game, free, no ads).
-2. Run this workflow with **destination** `signed bundle only`, download the
-   AAB from the run, and upload it by hand to **Internal testing**. That also
-   registers your upload key.
-3. Fill in the store listing (the icon and feature graphic are in
-   `android/play/`), content rating, data safety (no data collected or
-   shared: the app has no internet permission) and the ads declaration
-   (contains ads: no).
+1. In Play Console, **Create app**: name Zen Blocks, default language
+   English (United States), game, free.
+2. **Users and permissions**: open your GitHub service account and tick Zen
+   Blocks under app permissions (same permissions as your other apps).
+3. Run **Release to Google Play** with destination `signed bundle only`,
+   download the AAB from the run, and upload it by hand under **Testing >
+   Internal testing > Create new release**. That registers your upload key
+   and the package name.
+4. Run **Update Play store listing**. It fills in the title, descriptions,
+   icon, feature graphic and phone screenshots from `android/play/`.
+5. Fill in **App content** by hand: privacy policy URL
+   (`https://gooseyirl.com/zenblocks/privacy.html`), app access (all
+   features available without special access), ads (no ads), content rating
+   questionnaire (no violence etc.), target audience (13+ keeps the Families
+   rules out of it), data safety (no data collected or shared: the app has no
+   internet permission), and government apps/financial features (no).
+6. Set the store category (Puzzle) and contact email under **Store settings**.
 
-From then on the `google play` destination uploads by itself. Personal
-developer accounts created after November 2023 must run a closed test with
-at least 12 testers for 14 days before the first production release.
+From then on releases are automatic: bump the version, run **Release to
+Google Play** with destination `google play`, test it from the internal
+track, then run **Promote to production**. Edit the text or screenshots in
+`android/play/` and run **Update Play store listing** to change the listing.
+**Store screenshots** retakes the screenshots from the real app.
+
+Personal developer accounts created after November 2023 must run a closed
+test with at least 12 testers for 14 days before the first production
+release. Older accounts can go straight to production.
 
 ## One-time setup
 

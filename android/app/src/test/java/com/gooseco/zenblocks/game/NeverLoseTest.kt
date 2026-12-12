@@ -66,6 +66,6 @@ class NeverLoseTest {
 
     @Test
     fun shortAndMediumLevelsNeverGetStuck() {
-        for (seed in 1..10) play(seed, levels = 6, worst = seed % 2 == 0, lengths = listOf(25, 50, 100))
+        for (seed in 1..10) play(seed, levels = 6, worst = seed % 2 == 0, lengths = listOf(50, 200, 100))
     }
 }

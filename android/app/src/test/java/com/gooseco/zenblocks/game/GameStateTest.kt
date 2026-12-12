@@ -115,28 +115,28 @@ class GameStateTest {
 
     @Test
     fun levelLengthsAndRecordsPerLength() {
-        assertEquals(listOf(25, 50, 100), GameState.LEVEL_LENGTHS)
+        assertEquals(listOf(50, 100, 200), GameState.LEVEL_LENGTHS)
         assertEquals(100, GameState.newGame(Random(1), length = 7).piecesPerLevel)
 
-        val game = GameState.newGame(Random(6), length = 25)
-        assertEquals(25, game.piecesPerLevel)
+        val game = GameState.newGame(Random(6), length = 50)
+        assertEquals(50, game.piecesPerLevel)
         finishLevel(game, 100)
-        assertEquals(25, game.placedInLevel)
-        assertEquals(2_500L, game.fastestLevelMs)
+        assertEquals(50, game.placedInLevel)
+        assertEquals(5_000L, game.fastestLevelMs)
         val shortBest = game.bestLevelScore
 
-        game.startNextLevel(50)
-        assertEquals(50, game.piecesPerLevel)
+        game.startNextLevel(200)
+        assertEquals(200, game.piecesPerLevel)
         assertEquals("no record yet at this length", 0L, game.fastestLevelMs)
         assertEquals(0, game.bestLevelScore)
         finishLevel(game, 100)
-        assertEquals(5_000L, game.fastestLevelMs)
+        assertEquals(20_000L, game.fastestLevelMs)
 
         val restored = GameSave.decode(GameSave.encode(game))!!
-        assertEquals(50, restored.piecesPerLevel)
+        assertEquals(200, restored.piecesPerLevel)
         assertTrue(restored.isLevelComplete)
-        restored.startNextLevel(25)
-        assertEquals(2_500L, restored.fastestLevelMs)
+        restored.startNextLevel(50)
+        assertEquals(5_000L, restored.fastestLevelMs)
         assertEquals(shortBest, restored.bestLevelScore)
 
         restored.restartLevel(100)

@@ -14,6 +14,14 @@ android {
         versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["appLabel"] = "Zen Blocks"
+
+        // -PtestBuild=true (the Test APK workflow): a separate app, "Zen Blocks
+        // Test", that installs next to the Google Play version.
+        if (providers.gradleProperty("testBuild").orNull == "true") {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "Zen Blocks Test"
+        }
     }
 
     buildTypes {

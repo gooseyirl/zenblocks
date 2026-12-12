@@ -59,8 +59,12 @@ adb shell input motionevent DOWN "$X0" "$Y0"
 for i in 1 2 3 4 5 6 7 8; do
   adb shell input motionevent MOVE $(( X0 + (X1 - X0) * i / 8 )) $(( Y0 + (Y1 - Y0) * i / 8 ))
 done
+# Hold the piece a little off its landing spot, so both the lifted piece and
+# its landing preview show.
+adb shell input motionevent MOVE $(( X1 + 48 )) $(( Y1 - 44 ))
 sleep 1
 shot 01-drag
+adb shell input motionevent MOVE "$X1" "$Y1"
 adb shell input motionevent UP "$X1" "$Y1"
 sleep 0.25
 shot 02-clear

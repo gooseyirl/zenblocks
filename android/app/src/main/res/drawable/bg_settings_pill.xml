@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sound style card: a soft tile, outlined in the accent when chosen. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#22F3EFE6">
+    <item android:id="@android:id/mask">
+        <shape><solid android:color="#FFFFFFFF" /><corners android:radius="18dp" /></shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <shape>
+                    <solid android:color="#1FF4A6B8" />
+                    <corners android:radius="18dp" />
+                    <stroke android:width="1.5dp" android:color="@color/accent" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <solid android:color="@color/settings_group" />
+                    <corners android:radius="18dp" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

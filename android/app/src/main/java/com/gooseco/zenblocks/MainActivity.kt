@@ -351,6 +351,13 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         }
 
         // Play
+        lengthPills(view).forEach { (pill, length) ->
+            pill.setOnClickListener {
+                prefs.levelLength = length
+                onLevelLengthChanged()
+                refreshSettings()
+            }
+        }
         view.howToPlayRow.setOnClickListener { dialog.dismiss(); showHowToPlay() }
         view.restartRow.setOnClickListener { dialog.dismiss(); confirmRestart() }
 
@@ -363,6 +370,9 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         view.soundChimes to SoundSet.CHIMES,
         view.soundBowls to SoundSet.BOWLS,
     )
+
+    private fun lengthPills(view: DialogSettingsBinding): List<Pair<View, Int>> =
+        listOf(view.lengthShort, view.lengthMedium, view.lengthLong).zip(GameState.LEVEL_LENGTHS)
 
     /** Brings the open settings sheet up to date with the current settings and background. */
     private fun refreshSettings() {
@@ -396,6 +406,12 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
             val scale = if (selected) 1f else 0.82f
             swatch.animate().scaleX(scale).scaleY(scale).setDuration(220).start()
         }
+
+        val length = prefs.levelLength
+        lengthPills(view).forEach { (pill, n) -> pill.isSelected = n == length }
+        view.levelLengthHint.setText(
+            if (length != game.piecesPerLevel) R.string.level_length_next_hint else R.string.level_length_hint
+        )
 
         view.restartRow.isEnabled = !game.isLevelComplete
         view.restartRow.alpha = if (game.isLevelComplete) 0.4f else 1f

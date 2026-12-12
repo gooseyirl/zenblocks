@@ -21,7 +21,8 @@ class MoveResult(
 
 /**
  * A whole game: the board, the tray of three pieces, the level and score.
- * A level is [PIECES_PER_LEVEL] pieces placed. There is no game over.
+ * A level is [piecesPerLevel] pieces placed (short, medium or long; see
+ * [LEVEL_LENGTHS]). There is no game over.
  */
 class GameState(
     val board: Board = Board(),
@@ -33,7 +34,6 @@ class GameState(
     var placedInLevel = 0; internal set
     var levelScore = 0; internal set
     var totalScore = 0L; internal set
-    var bestLevelScore = 0; internal set
     var combo = 0; internal set
     var movesSinceClear = 0; internal set
     var linesInLevel = 0; internal set
@@ -41,10 +41,20 @@ class GameState(
     /** Time spent playing this level, counted only while the game is on screen. */
     var levelTimeMs = 0L; internal set
 
-    /** Quickest completed level so far, or 0 if none yet. */
-    var fastestLevelMs = 0L; internal set
+    /** How many pieces this level takes. Changes only when a level starts. */
+    var piecesPerLevel = DEFAULT_LEVEL_LENGTH; internal set
 
-    val isLevelComplete: Boolean get() = placedInLevel >= PIECES_PER_LEVEL
+    /** Best level score and fastest level time, kept separately for each level length. */
+    internal val bestScores = HashMap<Int, Int>()
+    internal val fastestTimes = HashMap<Int, Long>()
+
+    /** Best score for a level of the current length. */
+    val bestLevelScore: Int get() = bestScores[piecesPerLevel] ?: 0
+
+    /** Quickest completed level of the current length, or 0 if none yet. */
+    val fastestLevelMs: Long get() = fastestTimes[piecesPerLevel] ?: 0L
+
+    val isLevelComplete: Boolean get() = placedInLevel >= piecesPerLevel
 
     /** Deals the first tray if it is empty (a new game). */
     fun start() {
@@ -88,8 +98,8 @@ class GameState(
         var newSet = false
         var replaced = emptyList<Int>()
         if (complete) {
-            bestLevelScore = maxOf(bestLevelScore, levelScore)
-            if (fastestLevelMs == 0L || levelTimeMs in 1 until fastestLevelMs) fastestLevelMs = levelTimeMs
+            bestScores[piecesPerLevel] = maxOf(bestLevelScore, levelScore)
+            if (fastestLevelMs == 0L || levelTimeMs in 1 until fastestLevelMs) fastestTimes[piecesPerLevel] = levelTimeMs
         } else {
             if (tray.all { it == null }) {
                 deal()
@@ -110,19 +120,20 @@ class GameState(
         )
     }
 
-    /** Moves on after a completed level: fresh board, fresh pieces. */
-    fun startNextLevel() {
+    /** Moves on after a completed level: fresh board, fresh pieces, [length] pieces long. */
+    fun startNextLevel(length: Int = piecesPerLevel) {
         level++
-        resetLevel()
+        resetLevel(length)
     }
 
     /** Starts the current level over from an empty board. Its score so far is dropped. */
-    fun restartLevel() {
+    fun restartLevel(length: Int = piecesPerLevel) {
         totalScore = (totalScore - levelScore).coerceAtLeast(0)
-        resetLevel()
+        resetLevel(length)
     }
 
-    private fun resetLevel() {
+    private fun resetLevel(length: Int) {
+        piecesPerLevel = validLength(length)
         placedInLevel = 0
         levelScore = 0
         linesInLevel = 0
@@ -153,17 +164,19 @@ class GameState(
     }
 
     internal fun restore(
-        level: Int, placed: Int, levelScore: Int, total: Long, best: Int,
+        level: Int, placed: Int, levelScore: Int, total: Long,
         combo: Int, movesSinceClear: Int, lines: Int, tray: List<Piece?>,
-        levelTimeMs: Long = 0, fastestLevelMs: Long = 0,
+        levelTimeMs: Long, length: Int,
+        bests: Map<Int, Int>, fastest: Map<Int, Long>,
     ) {
+        this.piecesPerLevel = validLength(length)
         this.levelTimeMs = levelTimeMs.coerceAtLeast(0)
-        this.fastestLevelMs = fastestLevelMs.coerceAtLeast(0)
+        bestScores.clear(); bests.forEach { (k, v) -> if (v > 0) bestScores[k] = v }
+        fastestTimes.clear(); fastest.forEach { (k, v) -> if (v > 0) fastestTimes[k] = v }
         this.level = level.coerceAtLeast(1)
-        this.placedInLevel = placed.coerceIn(0, PIECES_PER_LEVEL)
+        this.placedInLevel = placed.coerceIn(0, piecesPerLevel)
         this.levelScore = levelScore.coerceAtLeast(0)
         this.totalScore = total.coerceAtLeast(0)
-        this.bestLevelScore = best.coerceAtLeast(0)
         this.combo = combo.coerceAtLeast(0)
         this.movesSinceClear = movesSinceClear.coerceAtLeast(0)
         this.linesInLevel = lines.coerceAtLeast(0)
@@ -171,7 +184,11 @@ class GameState(
     }
 
     companion object {
-        const val PIECES_PER_LEVEL = 100
+        /** Short, medium and long levels, in pieces. */
+        val LEVEL_LENGTHS = listOf(25, 50, 100)
+        const val DEFAULT_LEVEL_LENGTH = 100
+
+        fun validLength(length: Int) = if (length in LEVEL_LENGTHS) length else DEFAULT_LEVEL_LENGTH
         const val TRAY_SIZE = 3
 
         /** A combo survives this many moves without a clear. */
@@ -191,7 +208,10 @@ class GameState(
             return points
         }
 
-        fun newGame(random: Random = Random.Default): GameState =
-            GameState(Board(), PieceGenerator(random)).also { it.start() }
+        fun newGame(random: Random = Random.Default, length: Int = DEFAULT_LEVEL_LENGTH): GameState =
+            GameState(Board(), PieceGenerator(random)).also {
+                it.piecesPerLevel = validLength(length)
+                it.start()
+            }
     }
 }

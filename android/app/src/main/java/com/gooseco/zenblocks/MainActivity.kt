@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         shownPhase = prefs.backgroundPhase
         applyBackground()
 
-        game = GameSave.decode(prefs.savedGame) ?: GameState.newGame()
+        game = GameSave.decode(prefs.savedGame) ?: GameState.newGame(length = prefs.levelLength)
         binding.gameView.listener = this
         binding.gameView.game = game
 
@@ -187,8 +187,23 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.levelText.text = getString(R.string.level_title, game.level)
         binding.scoreText.text = numbers.format(game.levelScore)
         binding.bestText.text = numbers.format(maxOf(game.bestLevelScore, game.levelScore))
+        binding.levelProgress.max = game.piecesPerLevel
         binding.levelProgress.setProgressCompat(game.placedInLevel, true)
-        binding.progressText.text = getString(R.string.pieces_progress, game.placedInLevel, GameState.PIECES_PER_LEVEL)
+        binding.progressText.text = getString(R.string.pieces_progress, game.placedInLevel, game.piecesPerLevel)
+    }
+
+    /**
+     * Call after writing [Prefs.levelLength]. The new length starts with the next
+     * level, or straight away if nothing has been placed in this one yet.
+     */
+    fun onLevelLengthChanged() {
+        val length = prefs.levelLength
+        if (length != game.piecesPerLevel && game.placedInLevel == 0 && !game.isLevelComplete) {
+            game.restartLevel(length)
+            clockStart = SystemClock.elapsedRealtime()
+            save()
+        }
+        updateHud()
     }
 
     private fun showLevelComplete(animate: Boolean) {
@@ -228,7 +243,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
 
     private fun nextLevel() {
         if (!game.isLevelComplete) return
-        game.startNextLevel()
+        game.startNextLevel(prefs.levelLength)
         save()
         clockStart = SystemClock.elapsedRealtime()
         binding.levelOverlay.animate().alpha(0f).setDuration(220).withEndAction {
@@ -314,7 +329,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
             .setMessage(R.string.restart_level_confirm)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.restart_level) { _, _ ->
-                game.restartLevel()
+                game.restartLevel(prefs.levelLength)
                 clockStart = SystemClock.elapsedRealtime()
                 save()
                 binding.gameView.onNewLevel()

@@ -6,8 +6,8 @@ Guidance for Claude Code when working in this repository.
 
 Zen Blocks: a relaxing block-placement puzzle for Android. Drag pieces from a
 tray of three onto an 8x8 board; full rows and columns clear. **There is no
-game over**: every piece offered always has somewhere to go. A level is 100
-pieces placed; the level-complete card shows the time it took. No ads, no
+game over**: every piece offered always has somewhere to go. A level is a set
+number of pieces placed: 25, 50 or 100 (Short, Medium, Long in Settings, default Long; best score and fastest time are kept per length); the level-complete card shows the time it took. No ads, no
 internet permission. The background drifts through calming colours (1% of the
 cycle per cleared line, 25% per new level), or stays a fixed colour chosen in
 Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.
@@ -22,7 +22,7 @@ Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.
   - `Shape.kt` piece catalogue (`Shapes.all`; ids are saved, so only append)
   - `Board.kt` grid, placement, line clears, preview of clears
   - `PieceGenerator.kt` deals sets that fit; `replacementFor` swaps a piece that no longer fits
-  - `GameState.kt` tray, level (100 pieces), scoring, combo, level time; calls `ensurePlayable()` after every move
+  - `GameState.kt` tray, level (`piecesPerLevel`: 25/50/100), scoring, combo, level time; calls `ensurePlayable()` after every move
   - `GameSave.kt` hand-written save string (no reflection, so no R8 keep rules)
   - `BackgroundCycle.kt` background colours and how far they move per line / level
 - `ui/GameView.kt` drawing, drag and drop, all in-game animations (clock-driven in `onDraw`)

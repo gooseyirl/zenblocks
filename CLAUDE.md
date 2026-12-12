@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project
+
+Zen Blocks: a relaxing block-placement puzzle for Android. Drag pieces from a
+tray of three onto an 8x8 board; full rows and columns clear. **There is no
+game over**: every piece offered always has somewhere to go. A level is 100
+pieces placed; the level-complete card shows the time it took. No ads, no
+internet permission. The background drifts through calming colours (1% of the
+cycle per cleared line, 25% per new level), or stays a fixed colour chosen in
+Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.
+
+- Package: `com.gooseco.zenblocks`, app under `android/`
+- AGP 9.5.3 with built-in Kotlin 2.4.21, Gradle 9.9.3, compileSdk 37, targetSdk 36, minSdk 24
+- Views + one custom `GameView` (Canvas), no Compose
+
+## Code map (`android/app/src/main/java/com/gooseco/zenblocks/`)
+
+- `game/` pure Kotlin, no Android imports (unit-testable on the JVM):
+  - `Shape.kt` piece catalogue (`Shapes.all`; ids are saved, so only append)
+  - `Board.kt` grid, placement, line clears, preview of clears
+  - `PieceGenerator.kt` deals sets that fit; `replacementFor` swaps a piece that no longer fits
+  - `GameState.kt` tray, level (100 pieces), scoring, combo, level time; calls `ensurePlayable()` after every move
+  - `GameSave.kt` hand-written save string (no reflection, so no R8 keep rules)
+  - `BackgroundCycle.kt` background colours and how far they move per line / level
+- `ui/GameView.kt` drawing, drag and drop, all in-game animations (clock-driven in `onDraw`)
+- `audio/SoundFx.kt` SoundPool, one `SoundSet` loaded at a time; sounds in `res/raw` (`wood_`, `chime_`, `bowl_`) come from `tools/make_sounds.py`
+- `settings/Prefs.kt` settings, background phase, saved game
+- `MainActivity.kt` HUD, level clock, background, level-complete card, settings, saving
+
+The never-lose guarantee is tested in `app/src/test/.../NeverLoseTest.kt`
+(random and worst-possible players over many levels). Keep it passing.
+
+## Build and test
+
+```bash
+cd android
+./gradlew testDebugUnitTest      # unit tests (Robolectric available)
+./gradlew bundleRelease          # R8 release bundle
+```
+
+Cloud sessions can't reach dl.google.com, so verify Android builds with the
+`Android build check` workflow. `Release launch check` runs the R8 build on an
+emulator, plays some moves, and uploads screenshots.
+
+## Releases
+
+See `.github/PLAY_RELEASE_SETUP.md`. Bump `versionCode`/`versionName` in
+`android/app/build.gradle.kts` before each release. Never commit keys or
+keystores. `Test APK` publishes an installable build as the "Test build"
+pre-release on every push to a claude/ branch.
+
+Regenerate the icon/feature graphic with `python3 tools/make_icon.py android/app/src/main/res android/play`
+and the sounds with `python3 tools/make_sounds.py <out-dir>` then convert to OGG (see the script header).

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dusk garden: ink-blue background, soft pastel blocks. -->
+    <color name="bg_top">#FF1D2333</color>
+    <color name="bg_bottom">#FF2C3A4A</color>
+    <color name="board_panel">#FF151A26</color>
+    <color name="board_empty">#FF232B3B</color>
+    <color name="text_primary">#FFF3EFE6</color>
+    <color name="text_secondary">#B3F3EFE6</color>
+    <color name="accent">#FFF4A6B8</color>
+    <color name="accent_dark">#FF3A1F2A</color>
+    <color name="track">#33F3EFE6</color>
+
+    <!-- Block palette, in Shapes.COLORS order -->
+    <color name="block_sakura">#FFF4A6B8</color>
+    <color name="block_coral">#FFF6A57E</color>
+    <color name="block_sun">#FFF3D27A</color>
+    <color name="block_matcha">#FFA8D5A2</color>
+    <color name="block_sea">#FF8CCFD1</color>
+    <color name="block_sky">#FF93B5EC</color>
+    <color name="block_wisteria">#FFB9A3E3</color>
+
+    <color name="ic_launcher_background">#FF1D2333</color>
+</resources>

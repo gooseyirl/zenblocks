@@ -30,7 +30,7 @@ class Prefs(context: Context) {
         get() = prefs.getFloat(KEY_BG_PHASE, 0f)
         set(v) = prefs.edit().putFloat(KEY_BG_PHASE, v).apply()
 
-    /** Pieces per level: 25 (short), 50 (medium) or 100 (long, the default). */
+    /** Pieces per level: 50 (short), 100 (medium, the default) or 200 (long). */
     var levelLength: Int
         get() = GameState.validLength(prefs.getInt(KEY_LEVEL_LENGTH, GameState.DEFAULT_LEVEL_LENGTH))
         set(v) = prefs.edit().putInt(KEY_LEVEL_LENGTH, GameState.validLength(v)).apply()

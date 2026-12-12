@@ -185,7 +185,7 @@ class GameState(
 
     companion object {
         /** Short, medium and long levels, in pieces. */
-        val LEVEL_LENGTHS = listOf(25, 50, 100)
+        val LEVEL_LENGTHS = listOf(50, 100, 200)
         const val DEFAULT_LEVEL_LENGTH = 100
 
         fun validLength(length: Int) = if (length in LEVEL_LENGTHS) length else DEFAULT_LEVEL_LENGTH

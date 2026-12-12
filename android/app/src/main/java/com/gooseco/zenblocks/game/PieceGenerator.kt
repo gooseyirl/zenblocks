@@ -3,17 +3,19 @@ package com.gooseco.zenblocks.game
 import kotlin.random.Random
 
 /**
- * Picks the pieces the player is offered. This is where "you can't lose" is
- * kept:
+ * Picks the pieces the player is offered, from [Shapes.main] (the classic
+ * four-block shapes, the straight five and the 2x3 block). This is where
+ * "you can't lose" is kept:
  *
  * 1. A new set of three is only chosen from shapes that fit the board, and
  *    the generator prefers sets that can all be placed one after another.
  * 2. After every move, [GameState] asks [replacementFor] to swap out any piece
  *    still in the tray that no longer fits anywhere.
  *
- * A board always has an empty square (a full board would be all full rows,
- * which clear), and the 1x1 block fits any empty square, so there is always
- * a shape to offer.
+ * When none of the main shapes fits, the smallest [Shapes.fallback] shape that
+ * does is offered. A board always has an empty square (a full board would be
+ * all full rows, which clear), and the 1x1 block fits any empty square, so
+ * there is always a shape to offer.
  */
 class PieceGenerator(private val random: Random = Random.Default) {
 
@@ -49,8 +51,19 @@ class PieceGenerator(private val random: Random = Random.Default) {
      * stays relaxing.
      */
     private fun weightedCandidates(board: Board): List<Pair<Shape, Int>> {
+        val main = candidatesFrom(Shapes.main, board)
+        if (main.isNotEmpty()) return main
+        // None of the usual shapes fits: offer the smallest fallback that does,
+        // so the player is never stuck but the odd shapes stay rare.
+        for (shape in Shapes.fallback) {
+            if (board.placements(shape).isNotEmpty()) return listOf(shape to 1)
+        }
+        return listOf(Shapes.single to 1)
+    }
+
+    private fun candidatesFrom(shapes: List<Shape>, board: Board): List<Pair<Shape, Int>> {
         val out = ArrayList<Pair<Shape, Int>>()
-        for (shape in Shapes.all) {
+        for (shape in shapes) {
             val spots = board.placements(shape)
             if (spots.isEmpty()) continue
             val clears = spots.any { (r, c) ->
@@ -59,7 +72,6 @@ class PieceGenerator(private val random: Random = Random.Default) {
             }
             out += shape to shape.weight * (if (clears) 2 else 1)
         }
-        if (out.isEmpty()) out += Shapes.single to 1
         return out
     }
 

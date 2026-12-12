@@ -22,15 +22,17 @@ object Shapes {
     /** Number of block colours. The view's palette has this many entries. */
     const val COLORS = 7
 
+    // Weights: among the main shapes each classic piece (I, O, T, S, Z, L, J)
+    // adds up to 8 over its rotations, the straight five and the 2x3 to 4.
     private val patterns: List<Pair<String, Int>> = listOf(
         // Lines
         "#" to 2,
         "##" to 3, "#/#" to 3,
         "###" to 3, "#/#/#" to 3,
-        "####" to 2, "#/#/#/#" to 2,
-        "#####" to 1, "#/#/#/#/#" to 1,
+        "####" to 4, "#/#/#/#" to 4,
+        "#####" to 2, "#/#/#/#/#" to 2,
         // Squares and rectangles
-        "##/##" to 4,
+        "##/##" to 8,
         "###/###/###" to 1,
         "###/###" to 2, "##/##/##" to 2,
         // Small corners
@@ -41,7 +43,7 @@ object Shapes {
         // T shapes
         "###/.#." to 2, ".#./###" to 2, "#./##/#." to 2, ".#/##/.#" to 2,
         // S and Z
-        ".##/##." to 2, "##./.##" to 2, "#./##/.#" to 2, ".#/##/#." to 2,
+        ".##/##." to 4, "##./.##" to 4, "#./##/.#" to 4, ".#/##/#." to 4,
         // Big corners
         "###/#../#.." to 1, "###/..#/..#" to 1, "#../#../###" to 1, "..#/..#/###" to 1,
     )
@@ -52,6 +54,28 @@ object Shapes {
         }
         Shape(id, cells, weight)
     }
+
+    /**
+     * The shapes normally dealt: the seven classic four-block pieces (I, O, T,
+     * S, Z, L and J, in every rotation), the straight five and the 2x3 block.
+     * The others are only offered when none of these fits, so the player can
+     * still never get stuck.
+     */
+    private val mainPatterns = setOf(
+        "####", "#/#/#/#",
+        "##/##",
+        "###/.#.", ".#./###", "#./##/#.", ".#/##/.#",
+        ".##/##.", "##./.##", "#./##/.#", ".#/##/#.",
+        "#./#./##", ".#/.#/##", "##/#./#.", "##/.#/.#",
+        "###/#..", "###/..#", "#../###", "..#/###",
+        "#####", "#/#/#/#/#",
+        "###/###", "##/##/##",
+    )
+
+    val main: List<Shape> = all.filter { patterns[it.id].first in mainPatterns }
+
+    /** Fallback shapes, smallest first, for a board where no [main] shape fits. */
+    val fallback: List<Shape> = (all - main.toSet()).sortedBy { it.size }
 
     /** The 1x1 block. It fits on any board with an empty square. */
     val single: Shape = all[0]

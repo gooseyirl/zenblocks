@@ -24,7 +24,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/settingsButton"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="Level 3" />
+            android:text="@string/app_name" />
 
         <ImageButton
             android:id="@+id/settingsButton"
@@ -200,35 +200,60 @@
                 tools:text="Time 4:32" />
 
             <TextView
-                android:id="@+id/levelCompleteFastest"
+                android:id="@+id/levelCompletePrompt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center"
+                android:text="@string/level_complete_prompt"
                 android:textColor="@color/text_secondary"
-                android:textSize="15sp"
-                tools:text="Fastest level 3:58" />
-
-            <TextView
-                android:id="@+id/levelCompleteBest"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/level_complete_best"
-                android:textColor="@color/block_sun"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                android:textSize="15sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/nextLevelButton"
                 android:layout_width="wrap_content"
                 android:layout_height="56dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="20dp"
                 android:minWidth="200dp"
                 android:text="@string/next_level"
                 android:textSize="17sp"
                 app:cornerRadius="28dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/stopButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:minWidth="200dp"
+                android:text="@string/stop_for_now"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+
+            <!-- Shown instead of everything above when the player stops. -->
+            <TextView
+                android:id="@+id/goodbyeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="20dp"
+                android:fontFamily="serif"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.15"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="italic"
+                android:visibility="gone"
+                tools:text="Go gently. See you soon." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/playAgainButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="@string/play_again"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

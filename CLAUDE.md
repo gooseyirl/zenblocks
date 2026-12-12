@@ -7,10 +7,10 @@ Guidance for Claude Code when working in this repository.
 Zen Blocks: a relaxing block-placement puzzle for Android. Drag pieces from a
 tray of three onto an 8x8 board; full rows and columns clear. **There is no
 game over**: every piece offered always has somewhere to go. A level is a set
-number of pieces placed: 50, 100 or 200 (Short, Medium, Long in Settings, default Medium; best score and fastest time are kept per length), and then the level ends on the next move that clears a line (`GameState.isFinishing`; the generator then always offers a clearing piece if one exists); the level-complete card shows the time it took. No ads, no
+number of pieces placed: 50, 100 or 200 (Short, Medium, Long in Settings, default Medium; best score and fastest time are kept per length), and then the level ends on the next move that clears a line (`GameState.isFinishing`; the generator then always offers a clearing piece if one exists); the level-complete card shows the time it took and asks whether to play on or stop (stopping shows one of 10 goodbye messages, never the same twice in a row). The level number is never shown; levels cleared, lines, blocks and play time are kept as local stats (Settings > Stats). No ads, no
 internet permission. The background drifts through calming colours (1% of the
 cycle per cleared line, 25% per new level), or stays a fixed colour chosen in
-Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.
+Settings. Three sound sets: Warm wood, Soft chimes, Singing bowls (default when no choice is saved).
 
 - Package: `com.gooseco.zenblocks`, app under `android/`
 - AGP 9.5.3 with built-in Kotlin 2.4.21, Gradle 9.9.3, compileSdk 37, targetSdk 36, minSdk 24
@@ -28,7 +28,7 @@ Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.
 - `ui/GameView.kt` drawing, drag and drop, all in-game animations (clock-driven in `onDraw`)
 - `ui/GlowView.kt` the soft breathing glow behind the progress bar while `isFinishing`; the bar itself shifts from `progress_start` to `accent` as the level fills (`MainActivity.updateHud`)
 - `audio/SoundFx.kt` SoundPool, one `SoundSet` loaded at a time; sounds in `res/raw` (`wood_`, `chime_`, `bowl_`) come from `tools/make_sounds.py`
-- `settings/Prefs.kt` settings, background phase, saved game
+- `settings/Prefs.kt` settings, background phase, saved game, stats
 - `MainActivity.kt` HUD, level clock, background, level-complete card, settings, saving
 
 The never-lose guarantee is tested in `app/src/test/.../NeverLoseTest.kt`

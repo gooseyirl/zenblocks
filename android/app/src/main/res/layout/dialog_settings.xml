@@ -214,6 +214,20 @@
                 android:layout_marginHorizontal="18dp" />
 
             <LinearLayout
+                android:id="@+id/statsRow"
+                style="@style/ZenSettingsRow">
+                <TextView
+                    style="@style/ZenSettingsRowText"
+                    android:text="@string/stats" />
+                <ImageView
+                    style="@style/ZenSettingsChevron" />
+            </LinearLayout>
+
+            <View
+                style="@style/ZenSettingsHairline"
+                android:layout_marginHorizontal="18dp" />
+
+            <LinearLayout
                 android:id="@+id/howToPlayRow"
                 style="@style/ZenSettingsRow">
                 <TextView

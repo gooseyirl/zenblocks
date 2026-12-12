@@ -1,6 +1,7 @@
 package com.gooseco.zenblocks.settings
 
 import android.content.Context
+import com.gooseco.zenblocks.game.GameState
 
 /** Settings and the saved game, in SharedPreferences. */
 class Prefs(context: Context) {
@@ -29,6 +30,11 @@ class Prefs(context: Context) {
         get() = prefs.getFloat(KEY_BG_PHASE, 0f)
         set(v) = prefs.edit().putFloat(KEY_BG_PHASE, v).apply()
 
+    /** Pieces per level: 25 (short), 50 (medium) or 100 (long, the default). */
+    var levelLength: Int
+        get() = GameState.validLength(prefs.getInt(KEY_LEVEL_LENGTH, GameState.DEFAULT_LEVEL_LENGTH))
+        set(v) = prefs.edit().putInt(KEY_LEVEL_LENGTH, GameState.validLength(v)).apply()
+
     var savedGame: String?
         get() = prefs.getString(KEY_GAME, null)
         set(v) = prefs.edit().putString(KEY_GAME, v).apply()
@@ -39,6 +45,7 @@ class Prefs(context: Context) {
         const val KEY_SOUND_SET = "sound_set"
         const val KEY_BG_STATIC = "bg_static"
         const val KEY_BG_PHASE = "bg_phase"
+        const val KEY_LEVEL_LENGTH = "level_length"
         const val KEY_GAME = "game"
     }
 }

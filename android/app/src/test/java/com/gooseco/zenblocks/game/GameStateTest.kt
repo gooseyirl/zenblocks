@@ -60,7 +60,7 @@ class GameStateTest {
 
         assertNull(GameSave.decode(null))
         assertNull(GameSave.decode("v1|garbage"))
-        assertNull(GameSave.decode(text.replace("v2|", "v0|")))
+        assertNull(GameSave.decode(text.replace("v3|", "v0|")))
     }
 
     @Test
@@ -89,9 +89,58 @@ class GameStateTest {
     @Test
     fun oldSavesStillLoad() {
         val game = GameState.newGame(Random(2))
-        val v1 = GameSave.encode(game).split('|').take(11).joinToString("|").replaceFirst("v2", "v1")
+        val v3 = GameSave.encode(game).split('|')
+        // v2: level..lines, with best at index 5, board, tray, time, fastest.
+        val v2 = (listOf("v2") + v3.subList(1, 5) + "77" + v3.subList(5, 11) + "40000").joinToString("|")
+        val fromV2 = GameSave.decode(v2)!!
+        assertEquals(100, fromV2.piecesPerLevel)
+        assertEquals(77, fromV2.bestLevelScore)
+        assertEquals(40_000L, fromV2.fastestLevelMs)
+
+        val v1 = v2.split('|').take(11).joinToString("|").replaceFirst("v2", "v1")
         val loaded = GameSave.decode(v1)
         assertNotNull(loaded)
         assertEquals(0L, loaded!!.levelTimeMs)
+        assertEquals(77, loaded.bestLevelScore)
+    }
+
+    private fun finishLevel(game: GameState, msPerMove: Long) {
+        while (!game.isLevelComplete) {
+            val slot = game.tray.indices.first { game.tray[it] != null }
+            val spot = game.board.placements(game.tray[slot]!!.shape).first()
+            game.addPlayTime(msPerMove)
+            game.place(slot, spot.row, spot.col)
+        }
+    }
+
+    @Test
+    fun levelLengthsAndRecordsPerLength() {
+        assertEquals(listOf(25, 50, 100), GameState.LEVEL_LENGTHS)
+        assertEquals(100, GameState.newGame(Random(1), length = 7).piecesPerLevel)
+
+        val game = GameState.newGame(Random(6), length = 25)
+        assertEquals(25, game.piecesPerLevel)
+        finishLevel(game, 100)
+        assertEquals(25, game.placedInLevel)
+        assertEquals(2_500L, game.fastestLevelMs)
+        val shortBest = game.bestLevelScore
+
+        game.startNextLevel(50)
+        assertEquals(50, game.piecesPerLevel)
+        assertEquals("no record yet at this length", 0L, game.fastestLevelMs)
+        assertEquals(0, game.bestLevelScore)
+        finishLevel(game, 100)
+        assertEquals(5_000L, game.fastestLevelMs)
+
+        val restored = GameSave.decode(GameSave.encode(game))!!
+        assertEquals(50, restored.piecesPerLevel)
+        assertTrue(restored.isLevelComplete)
+        restored.startNextLevel(25)
+        assertEquals(2_500L, restored.fastestLevelMs)
+        assertEquals(shortBest, restored.bestLevelScore)
+
+        restored.restartLevel(100)
+        assertEquals(100, restored.piecesPerLevel)
+        assertEquals(0, restored.placedInLevel)
     }
 }

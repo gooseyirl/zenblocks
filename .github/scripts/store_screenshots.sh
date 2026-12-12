@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Takes the Play Store phone screenshots on the emulator, from the debug build
+# (identical to release, but debuggable so scenes can be loaded with run-as).
+# Output: android/play/screenshots/phone/NN-name.png at 1080x1920 (9:16).
+set -eu
+PKG=com.gooseco.zenblocks
+OUT=android/play/screenshots/phone
+SCENES=.github/scripts/store_scenes.py
+mkdir -p "$OUT" work
+
+adb install -r app-debug.apk
+# 9:16 so Play accepts them (it rejects screens longer than 2:1).
+adb shell wm size 1080x1920
+DENSITY=$(adb shell wm density | awk '/Physical/ {print $3}' | tr -d '\r')
+SCALE=$(python3 -c "print($DENSITY / 160)")
+
+# Tidy status bar: fixed clock, full battery, no notifications.
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0930 >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e mobile hide >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null
+
+shot() {
+  adb exec-out screencap -p > "$OUT/$1.png"
+  python3 - "$OUT/$1.png" "work/$1.jpg" <<'PY' && echo "SHOT $1 $(base64 -w0 "work/$1.jpg")"
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+print("size", im.size, file=sys.stderr)
+im.thumbnail((400, 900))
+im.save(sys.argv[2], quality=70)
+PY
+}
+
+load_scene() {
+  adb shell am force-stop "$PKG"
+  python3 "$SCENES" prefs "$1" work/prefs.xml
+  adb push work/prefs.xml /data/local/tmp/zb.xml >/dev/null
+  adb shell chmod 644 /data/local/tmp/zb.xml
+  adb shell run-as "$PKG" mkdir -p shared_prefs
+  adb shell run-as "$PKG" cp /data/local/tmp/zb.xml shared_prefs/zenblocks.xml
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+  sleep 4
+}
+
+view_bounds() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+  adb pull /sdcard/ui.xml work/ui.xml >/dev/null
+  python3 "$SCENES" bounds work/ui.xml "$1"
+}
+
+# 1 + 2: dragging a piece that will clear a row and a column, then the clear.
+load_scene drag
+GV=$(view_bounds "Game board*")
+read -r X0 Y0 X1 Y1 < <(python3 "$SCENES" drag "$GV" "$SCALE" 0 3 1 5 2)
+adb shell input motionevent DOWN "$X0" "$Y0"
+for i in 1 2 3 4 5 6 7 8; do
+  adb shell input motionevent MOVE $(( X0 + (X1 - X0) * i / 8 )) $(( Y0 + (Y1 - Y0) * i / 8 ))
+done
+sleep 1
+shot 01-drag
+adb shell input motionevent UP "$X1" "$Y1"
+sleep 0.25
+shot 02-clear
+
+# 3: calm board, twilight colours.
+load_scene twilight
+shot 03-twilight
+
+# 4: level complete card.
+load_scene complete
+sleep 1
+shot 04-level-complete
+
+# 5: settings (sound styles, background).
+load_scene settings
+read -r L T R B < <(view_bounds "Settings")
+adb shell input tap $(( (L + R) / 2 )) $(( (T + B) / 2 ))
+sleep 1.5
+shot 05-settings
+
+adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null
+adb shell wm size reset
+adb logcat -d -b crash | tee crash.txt

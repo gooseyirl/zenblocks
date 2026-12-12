@@ -8,10 +8,13 @@ shot() {
   adb exec-out screencap -p > "screenshots/$1.png" || return 0
   # Also print a small JPEG into the log, so the screenshots can be looked at
   # from places that can read logs but not download artifacts.
-  if command -v convert >/dev/null; then
-    convert "screenshots/$1.png" -resize 360x -quality 70 "screenshots/$1.jpg" &&
-      echo "SHOT $1 $(base64 -w0 "screenshots/$1.jpg")"
-  fi
+  python3 - "screenshots/$1.png" "screenshots/$1.jpg" <<'PY' && echo "SHOT $1 $(base64 -w0 "screenshots/$1.jpg")"
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+im.thumbnail((400, 900))
+im.save(sys.argv[2], quality=70)
+PY
 }
 check() {
   echo "----- crash buffer ($1) -----"

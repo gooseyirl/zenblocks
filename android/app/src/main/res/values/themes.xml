@@ -10,5 +10,16 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <!-- Calm, rounded dialogs and sheets in the dusk palette. -->
+        <item name="colorSurfaceContainerHigh">#FF1F2636</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.ZenBlocks.BottomSheetDialog</item>
+    </style>
+
+    <!-- The settings sheet: drawn behind the navigation bar, lightly dimmed. -->
+    <style name="ThemeOverlay.ZenBlocks.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:backgroundDimAmount">0.3</item>
     </style>
 </resources>

@@ -56,6 +56,9 @@ view_bounds() {
   done
   echo "Window when the lookup failed:" >&2
   grep -o 'package="[^"]*"' work/ui.xml | sort | uniq -c >&2 || true
+  grep -o 'text="[^"]\+"' work/ui.xml >&2 || true
+  adb logcat -d -b crash >&2 || true
+  adb logcat -d -s ActivityManager:E AndroidRuntime:E | tail -40 >&2 || true
   python3 "$SCENES" bounds work/ui.xml "$1"
 }
 

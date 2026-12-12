@@ -37,9 +37,9 @@ class NeverLoseTest {
         }
     }
 
-    private fun play(seed: Int, levels: Int, worst: Boolean) {
+    private fun play(seed: Int, levels: Int, worst: Boolean, lengths: List<Int> = listOf(100)) {
         val random = Random(seed)
-        val game = GameState.newGame(Random(seed * 31 + 7))
+        val game = GameState.newGame(Random(seed * 31 + 7), length = lengths[0])
         repeat(levels) { lvl ->
             var moves = 0
             while (!game.isLevelComplete) {
@@ -48,8 +48,8 @@ class NeverLoseTest {
                 assertNotNull(game.place(slot, r, c))
                 moves++
             }
-            assertEquals(GameState.PIECES_PER_LEVEL, moves)
-            game.startNextLevel()
+            assertEquals(game.piecesPerLevel, moves)
+            game.startNextLevel(lengths[(lvl + 1) % lengths.size])
         }
         assertEquals(levels + 1, game.level)
     }
@@ -62,5 +62,10 @@ class NeverLoseTest {
     @Test
     fun worstPossiblePlayerNeverGetsStuck() {
         for (seed in 1..8) play(seed, levels = 2, worst = true)
+    }
+
+    @Test
+    fun shortAndMediumLevelsNeverGetStuck() {
+        for (seed in 1..10) play(seed, levels = 6, worst = seed % 2 == 0, lengths = listOf(25, 50, 100))
     }
 }

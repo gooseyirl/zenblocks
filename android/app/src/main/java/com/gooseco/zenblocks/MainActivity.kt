@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -202,6 +203,15 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.bestText.text = numbers.format(maxOf(game.bestLevelScore, game.levelScore))
         binding.levelProgress.max = game.piecesPerLevel
         binding.levelProgress.setProgressCompat(minOf(game.placedInLevel, game.piecesPerLevel), true)
+        val filled = minOf(game.placedInLevel, game.piecesPerLevel).toFloat() / game.piecesPerLevel
+        binding.levelProgress.setIndicatorColor(
+            ColorUtils.blendARGB(
+                ContextCompat.getColor(this, R.color.progress_start),
+                ContextCompat.getColor(this, R.color.accent),
+                filled,
+            ),
+        )
+        binding.progressGlow.setGlowing(game.isFinishing)
         binding.progressText.text =
             if (game.isFinishing) getString(R.string.pieces_finishing)
             else getString(R.string.pieces_progress, game.placedInLevel, game.piecesPerLevel)

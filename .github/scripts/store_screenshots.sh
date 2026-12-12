@@ -89,6 +89,12 @@ load_scene complete
 sleep 1
 shot 04-level-complete
 
+# Not for the store: the progress bar glowing while the level waits for a clear.
+load_scene finishing
+sleep 2
+shot x-finishing
+rm -f "$OUT/x-finishing.png"
+
 # 5: settings (sound styles, background).
 load_scene settings
 read -r L T R B < <(view_bounds "Settings")

@@ -118,7 +118,7 @@
             android:max="100"
             app:trackCornerRadius="4dp"
             app:trackThickness="8dp"
-            app:indicatorColor="@color/accent"
+            app:indicatorColor="@color/progress_start"
             app:trackColor="@color/track"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

@@ -10,6 +10,8 @@
     <color name="accent">#FFF4A6B8</color>
     <color name="accent_dark">#FF3A1F2A</color>
     <color name="track">#33F3EFE6</color>
+    <!-- The progress bar shifts from this calm blue to accent (the glow colour) as the level fills. -->
+    <color name="progress_start">#FF93B5EC</color>
 
     <!-- Settings sheet: soft translucent groups on a tint of the current background. -->
     <color name="settings_group">#12F3EFE6</color>

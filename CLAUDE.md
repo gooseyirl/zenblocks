@@ -26,7 +26,7 @@ Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.
   - `GameSave.kt` hand-written save string (no reflection, so no R8 keep rules)
   - `BackgroundCycle.kt` background colours and how far they move per line / level
 - `ui/GameView.kt` drawing, drag and drop, all in-game animations (clock-driven in `onDraw`)
-- `ui/GlowView.kt` the soft breathing glow behind the progress bar while `isFinishing`
+- `ui/GlowView.kt` the soft breathing glow behind the progress bar while `isFinishing`; the bar itself shifts from `progress_start` to `accent` as the level fills (`MainActivity.updateHud`)
 - `audio/SoundFx.kt` SoundPool, one `SoundSet` loaded at a time; sounds in `res/raw` (`wood_`, `chime_`, `bowl_`) come from `tools/make_sounds.py`
 - `settings/Prefs.kt` settings, background phase, saved game
 - `MainActivity.kt` HUD, level clock, background, level-complete card, settings, saving

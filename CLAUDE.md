@@ -50,7 +50,9 @@ emulator, plays some moves, and uploads screenshots.
 See `.github/PLAY_RELEASE_SETUP.md`. Bump `versionCode`/`versionName` in
 `android/app/build.gradle.kts` before each release. Never commit keys or
 keystores. `Test APK` publishes an installable build as the "Test build"
-pre-release on every push to a claude/ branch.
+pre-release on every push to main or a claude/ branch. It is a separate app
+(`-PtestBuild=true`: `com.gooseco.zenblocks.test`, "Zen Blocks Test") signed
+with a test key cached in Actions, so it installs next to the Play version.
 
 Regenerate the icon/feature graphic with `python3 tools/make_icon.py android/app/src/main/res android/play`
 and the sounds with `python3 tools/make_sounds.py <out-dir>` then convert to OGG (see the script header).

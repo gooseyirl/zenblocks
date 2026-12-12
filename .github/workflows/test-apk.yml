@@ -3,16 +3,19 @@
 # previous one. Open the release page on the phone (signed in to GitHub, as the
 # repo is private) and tap the APK to install it.
 #
-# It's the R8 release build, signed with a throwaway key made for each run, so
-# it isn't the Play key: uninstall the old test build before installing a new
-# one, and uninstall it before installing from Google Play.
+# It's the R8 release build as a separate app, "Zen Blocks Test"
+# (com.gooseco.zenblocks.test), so it installs next to the Google Play version.
+# It's signed with a test key kept in the Actions cache (made once, never the
+# Play key), so a new test build installs over the last one. The cache is
+# saved from main so claude/ branches can read it; if it ever expires a new
+# key is made and the old test app has to be uninstalled once.
 
 name: Test APK
 
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/**']
+    branches: ['main', 'claude/**']
     paths: ['android/**', '.github/workflows/test-apk.yml']
 
 permissions:
@@ -40,13 +43,33 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: Build the release APK with a throwaway key
+      - name: Restore the test signing key
+        id: testkey
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/zen-test-key
+          key: zen-test-key-v1
+
+      - name: Make the test signing key
+        if: steps.testkey.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/zen-test-key
+          keytool -genkeypair -keystore ~/zen-test-key/test.jks -storepass testpass -keypass testpass \
+            -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Zen Blocks test"
+
+      - name: Save the test signing key
+        if: steps.testkey.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/zen-test-key
+          key: zen-test-key-v1
+
+      - name: Build the release APK with the test key
         working-directory: android
         run: |
-          keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storepass testpass -keypass testpass \
-            -alias test -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=Zen Blocks test"
+          cp ~/zen-test-key/test.jks "$RUNNER_TEMP/test.jks"
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease \
+          ./gradlew --no-daemon assembleRelease -PtestBuild=true \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/test.jks" \
             -Pandroid.injected.signing.store.password=testpass \
             -Pandroid.injected.signing.key.alias=test \
@@ -60,4 +83,4 @@ jobs:
           gh release delete test-build --yes --cleanup-tag || true
           gh release create test-build zen-blocks-test.apk \
             --prerelease --target "$GITHUB_SHA" --title "Test build" \
-            --notes "Test APK from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Uninstall any earlier test build first. "
+            --notes "Test APK from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Installs as Zen Blocks Test, next to the Play version. "

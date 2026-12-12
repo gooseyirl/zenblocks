@@ -6,7 +6,7 @@ NOTHING TO WIN, NOTHING TO LOSE
 Every piece you're given always has a place to go. If the board fills up, a piece that can't fit quietly becomes one that can. You can't get stuck and you can't fail, so there's nothing to chase and nothing to fear. Simply place, clear and breathe.
 
 NATURAL PAUSES
-Each level is 100 pieces. At the end you're given a moment to pause, with a note of how long you played. It's an easy place to stop, or to begin again with a clear board whenever you're ready. Your game is saved after every move, so you can set it down at any time.
+Each level is 25, 50 or 100 pieces: short, medium or long, as you choose. At the end you're given a moment to pause, with a note of how long you played. It's an easy place to stop, or to begin again with a clear board whenever you're ready. Your game is saved after every move, so you can set it down at any time.
 
 CALM FOR THE SENSES
 • The background drifts slowly through soft colours as lines clear, and settles into a new mood with each level. Or choose a single colour to stay with.

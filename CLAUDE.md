@@ -7,7 +7,7 @@ Guidance for Claude Code when working in this repository.
 Zen Blocks: a relaxing block-placement puzzle for Android. Drag pieces from a
 tray of three onto an 8x8 board; full rows and columns clear. **There is no
 game over**: every piece offered always has somewhere to go. A level is a set
-number of pieces placed: 50, 100 or 200 (Short, Medium, Long in Settings, default Medium; best score and fastest time are kept per length); the level-complete card shows the time it took. No ads, no
+number of pieces placed: 50, 100 or 200 (Short, Medium, Long in Settings, default Medium; best score and fastest time are kept per length), and then the level ends on the next move that clears a line (`GameState.isFinishing`; the generator then always offers a clearing piece if one exists); the level-complete card shows the time it took. No ads, no
 internet permission. The background drifts through calming colours (1% of the
 cycle per cleared line, 25% per new level), or stays a fixed colour chosen in
 Settings. Three sound sets: Warm wood (default), Soft chimes, Singing bowls.

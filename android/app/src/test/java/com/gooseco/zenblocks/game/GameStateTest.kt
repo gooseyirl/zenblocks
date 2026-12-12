@@ -21,16 +21,19 @@ class GameStateTest {
     fun levelIsOneHundredPiecesThenFreshBoard() {
         val random = Random(3)
         val game = GameState.newGame(Random(4))
-        var dealt = 0
+        var last: MoveResult? = null
         while (!game.isLevelComplete) {
             val slot = game.tray.indices.first { game.tray[it] != null }
             val spot = game.board.placements(game.tray[slot]!!.shape).random(random)
             val result = game.place(slot, spot.row, spot.col)!!
-            if (result.newSet) dealt++
+            assertEquals(game.placedInLevel >= 100 && result.placement.lines > 0, result.levelComplete)
+            if (game.placedInLevel >= 100 && !game.isLevelComplete) assertTrue(game.isFinishing)
+            last = result
         }
-        assertEquals(100, game.placedInLevel)
-        // 100 pieces = 33 full trays dealt after the first, plus one piece.
-        assertEquals(33, dealt)
+        assertTrue(game.placedInLevel >= 100)
+        // A level always ends on a clear.
+        assertTrue(last!!.placement.lines > 0)
+        assertTrue(!game.isFinishing)
         assertNull("no moves once the level is done", game.place(0, 0, 0))
         val score = game.levelScore
         assertTrue(score >= 100)
@@ -60,21 +63,24 @@ class GameStateTest {
 
         assertNull(GameSave.decode(null))
         assertNull(GameSave.decode("v1|garbage"))
-        assertNull(GameSave.decode(text.replace("v3|", "v0|")))
+        assertNull(GameSave.decode(text.replace("v4|", "v0|")))
     }
 
     @Test
     fun levelTimerCountsUntilCompleteAndTracksFastest() {
         val game = GameState.newGame(Random(5))
         game.addPlayTime(1_000)
+        var moves = 0
         while (!game.isLevelComplete) {
             val slot = game.tray.indices.first { game.tray[it] != null }
             val spot = game.board.placements(game.tray[slot]!!.shape).first()
             game.place(slot, spot.row, spot.col)
+            moves++
             game.addPlayTime(500)
         }
         // The last 500 came after the level was complete, so it isn't counted.
-        assertEquals(1_000L + 99 * 500, game.levelTimeMs)
+        assertEquals(1_000L + (moves - 1) * 500, game.levelTimeMs)
+        val firstTime = game.levelTimeMs
         assertEquals(game.levelTimeMs, game.fastestLevelMs)
 
         val saved = GameSave.decode(GameSave.encode(game))!!
@@ -83,13 +89,16 @@ class GameStateTest {
 
         game.startNextLevel()
         assertEquals(0L, game.levelTimeMs)
-        assertEquals(50_500L, game.fastestLevelMs)
+        assertEquals(firstTime, game.fastestLevelMs)
     }
 
     @Test
     fun oldSavesStillLoad() {
         val game = GameState.newGame(Random(2))
-        val v3 = GameSave.encode(game).split('|')
+        val v3 = GameSave.encode(game).split('|').take(13).toMutableList().also { it[0] = "v3" }
+        assertTrue(!GameSave.decode(v3.joinToString("|"))!!.isLevelComplete)
+        val doneV3 = v3.toMutableList().also { it[2] = "100" }
+        assertTrue("a v3 level with all pieces placed was complete", GameSave.decode(doneV3.joinToString("|"))!!.isLevelComplete)
         // v2: level..lines, with best at index 5, board, tray, time, fastest.
         val v2 = (listOf("v2") + v3.subList(1, 5) + "77" + v3.subList(5, 11) + "40000").joinToString("|")
         val fromV2 = GameSave.decode(v2)!!
@@ -104,13 +113,16 @@ class GameStateTest {
         assertEquals(77, loaded.bestLevelScore)
     }
 
-    private fun finishLevel(game: GameState, msPerMove: Long) {
+    private fun finishLevel(game: GameState, msPerMove: Long): Int {
+        var moves = 0
         while (!game.isLevelComplete) {
+            moves++
             val slot = game.tray.indices.first { game.tray[it] != null }
             val spot = game.board.placements(game.tray[slot]!!.shape).first()
             game.addPlayTime(msPerMove)
             game.place(slot, spot.row, spot.col)
         }
+        return moves
     }
 
     @Test
@@ -120,23 +132,23 @@ class GameStateTest {
 
         val game = GameState.newGame(Random(6), length = 50)
         assertEquals(50, game.piecesPerLevel)
-        finishLevel(game, 100)
-        assertEquals(50, game.placedInLevel)
-        assertEquals(5_000L, game.fastestLevelMs)
+        val shortMoves = finishLevel(game, 100)
+        assertTrue(game.placedInLevel >= 50)
+        assertEquals(shortMoves * 100L, game.fastestLevelMs)
         val shortBest = game.bestLevelScore
 
         game.startNextLevel(200)
         assertEquals(200, game.piecesPerLevel)
         assertEquals("no record yet at this length", 0L, game.fastestLevelMs)
         assertEquals(0, game.bestLevelScore)
-        finishLevel(game, 100)
-        assertEquals(20_000L, game.fastestLevelMs)
+        val longMoves = finishLevel(game, 100)
+        assertEquals(longMoves * 100L, game.fastestLevelMs)
 
         val restored = GameSave.decode(GameSave.encode(game))!!
         assertEquals(200, restored.piecesPerLevel)
         assertTrue(restored.isLevelComplete)
         restored.startNextLevel(50)
-        assertEquals(5_000L, restored.fastestLevelMs)
+        assertEquals(shortMoves * 100L, restored.fastestLevelMs)
         assertEquals(shortBest, restored.bestLevelScore)
 
         restored.restartLevel(100)

@@ -25,6 +25,18 @@ class BigClearTest {
     }
 
     @Test
+    fun finishingALevelAlwaysOffersAClear() {
+        // Row 7 is full except for column 0.
+        val board = Board()
+        for (c in 1 until Board.SIZE) board.place(Shapes.single, 0, 7, c)
+        val generator = PieceGenerator(Random(8))
+        repeat(100) {
+            val set = generator.nextSet(board, finishing = true)
+            assertTrue(set.any { bestLines(board, it.shape) >= 1 })
+        }
+    }
+
+    @Test
     fun aPlayerWhoBuildsUpGetsMultiLineClears() {
         // A simple player: takes the biggest clear on offer, otherwise a random move.
         val counts = IntArray(9)

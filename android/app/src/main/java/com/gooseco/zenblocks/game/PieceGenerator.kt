@@ -21,12 +21,18 @@ import kotlin.random.Random
  */
 class PieceGenerator(private val random: Random = Random.Default) {
 
-    fun nextSet(board: Board, count: Int = 3): List<Piece> {
+    /**
+     * Three new pieces for [board]. With [finishing] (the level's pieces are
+     * all placed and it ends on the next clear) a set always includes a shape
+     * that clears at least one line, if any shape can.
+     */
+    fun nextSet(board: Board, count: Int = 3, finishing: Boolean = false): List<Piece> {
         val candidates = candidates(board)
         val weighted = candidates.map { it.shape to it.weight }
         // When the board is set up for a big clear (three or more lines at
         // once), always offer a shape that makes it, so building up pays off.
-        val big = candidates.filter { it.bestLines >= BIG_CLEAR }
+        val need = if (finishing) 1 else BIG_CLEAR
+        val big = candidates.filter { it.bestLines >= need }
         val bigPick = if (big.isEmpty()) null else {
             val most = big.maxOf { it.bestLines }
             pick(big.filter { it.bestLines == most }.map { it.shape to it.weight })

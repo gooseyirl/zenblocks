@@ -1,7 +1,6 @@
 package com.gooseco.zenblocks.game
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -61,13 +60,38 @@ class GameStateTest {
 
         assertNull(GameSave.decode(null))
         assertNull(GameSave.decode("v1|garbage"))
-        assertNull(GameSave.decode(text.replace("v1|", "v0|")))
+        assertNull(GameSave.decode(text.replace("v2|", "v0|")))
     }
 
     @Test
-    fun adEveryFifthLevelOnly() {
-        val due = (1..20).filter { AdPacing.isAdDueAfter(it) }
-        assertEquals(listOf(5, 10, 15, 20), due)
-        assertFalse(AdPacing.isAdDueAfter(0))
+    fun levelTimerCountsUntilCompleteAndTracksFastest() {
+        val game = GameState.newGame(Random(5))
+        game.addPlayTime(1_000)
+        while (!game.isLevelComplete) {
+            val slot = game.tray.indices.first { game.tray[it] != null }
+            val spot = game.board.placements(game.tray[slot]!!.shape).first()
+            game.place(slot, spot.row, spot.col)
+            game.addPlayTime(500)
+        }
+        // The last 500 came after the level was complete, so it isn't counted.
+        assertEquals(1_000L + 99 * 500, game.levelTimeMs)
+        assertEquals(game.levelTimeMs, game.fastestLevelMs)
+
+        val saved = GameSave.decode(GameSave.encode(game))!!
+        assertEquals(game.levelTimeMs, saved.levelTimeMs)
+        assertEquals(game.fastestLevelMs, saved.fastestLevelMs)
+
+        game.startNextLevel()
+        assertEquals(0L, game.levelTimeMs)
+        assertEquals(50_500L, game.fastestLevelMs)
+    }
+
+    @Test
+    fun oldSavesStillLoad() {
+        val game = GameState.newGame(Random(2))
+        val v1 = GameSave.encode(game).split('|').take(11).joinToString("|").replaceFirst("v2", "v1")
+        val loaded = GameSave.decode(v1)
+        assertNotNull(loaded)
+        assertEquals(0L, loaded!!.levelTimeMs)
     }
 }

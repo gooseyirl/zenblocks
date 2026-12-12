@@ -38,12 +38,23 @@ class GameState(
     var movesSinceClear = 0; internal set
     var linesInLevel = 0; internal set
 
+    /** Time spent playing this level, counted only while the game is on screen. */
+    var levelTimeMs = 0L; internal set
+
+    /** Quickest completed level so far, or 0 if none yet. */
+    var fastestLevelMs = 0L; internal set
+
     val isLevelComplete: Boolean get() = placedInLevel >= PIECES_PER_LEVEL
 
     /** Deals the first tray if it is empty (a new game). */
     fun start() {
         if (tray.all { it == null } && !isLevelComplete) deal()
         ensurePlayable()
+    }
+
+    /** Adds playing time to the current level. Ignored once the level is complete. */
+    fun addPlayTime(ms: Long) {
+        if (ms > 0 && !isLevelComplete) levelTimeMs += ms
     }
 
     fun canPlace(slot: Int, row: Int, col: Int): Boolean {
@@ -78,6 +89,7 @@ class GameState(
         var replaced = emptyList<Int>()
         if (complete) {
             bestLevelScore = maxOf(bestLevelScore, levelScore)
+            if (fastestLevelMs == 0L || levelTimeMs in 1 until fastestLevelMs) fastestLevelMs = levelTimeMs
         } else {
             if (tray.all { it == null }) {
                 deal()
@@ -114,6 +126,7 @@ class GameState(
         placedInLevel = 0
         levelScore = 0
         linesInLevel = 0
+        levelTimeMs = 0
         combo = 0
         movesSinceClear = 0
         board.clear()
@@ -142,7 +155,10 @@ class GameState(
     internal fun restore(
         level: Int, placed: Int, levelScore: Int, total: Long, best: Int,
         combo: Int, movesSinceClear: Int, lines: Int, tray: List<Piece?>,
+        levelTimeMs: Long = 0, fastestLevelMs: Long = 0,
     ) {
+        this.levelTimeMs = levelTimeMs.coerceAtLeast(0)
+        this.fastestLevelMs = fastestLevelMs.coerceAtLeast(0)
         this.level = level.coerceAtLeast(1)
         this.placedInLevel = placed.coerceIn(0, PIECES_PER_LEVEL)
         this.levelScore = levelScore.coerceAtLeast(0)

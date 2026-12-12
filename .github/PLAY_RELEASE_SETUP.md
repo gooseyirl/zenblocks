@@ -10,7 +10,7 @@ Open **Actions > Release to Google Play > Run workflow**, leave
 **destination** on `signed bundle only`, and run it on `main`. When it's
 green, download the signed AAB and APK from the run's **Artifacts** section
 and upload them in Play Console yourself. This needs only the four
-`ANDROID_*` secrets (plus the AdMob ones where listed below), not
+`ANDROID_*` secrets, not
 `PLAY_SERVICE_ACCOUNT_JSON`.
 
 ## Promote a tested build to production
@@ -42,13 +42,14 @@ origin v2.3.6`) runs the same workflow and uploads to the `internal` track.
 Google Play only lets the API upload to an app that already exists, so the
 very first time:
 
-1. In Play Console, **Create app** named Zen Blocks (game, free, with ads).
+1. In Play Console, **Create app** named Zen Blocks (game, free, no ads).
 2. Run this workflow with **destination** `signed bundle only`, download the
    AAB from the run, and upload it by hand to **Internal testing**. That also
    registers your upload key.
 3. Fill in the store listing (the icon and feature graphic are in
-   `android/play/`), content rating, data safety (the app uses AdMob, which
-   collects the advertising ID) and the ads declaration (contains ads: yes).
+   `android/play/`), content rating, data safety (no data collected or
+   shared: the app has no internet permission) and the ads declaration
+   (contains ads: no).
 
 From then on the `google play` destination uploads by itself. Personal
 developer accounts created after November 2023 must run a closed test with
@@ -57,7 +58,7 @@ at least 12 testers for 14 days before the first production release.
 ## One-time setup
 
 You need three things: your upload keystore, a Google Cloud service account
-that Play Console trusts, and seven repository secrets.
+that Play Console trusts, and five repository secrets.
 
 ### 1. Make an upload keystore for Zen Blocks
 
@@ -115,12 +116,6 @@ New repository secret**. Add:
 | `ANDROID_KEY_ALIAS` | the key alias (Android Studio shows it as "Key alias") |
 | `ANDROID_KEY_PASSWORD` | the key password (often the same as the keystore password) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | the whole contents of the JSON file from step 2 |
-| `ADMOB_APP_ID` | Zen Blocks' AdMob app ID (looks like `ca-app-pub-…~…`) |
-| `ADMOB_INTERSTITIAL_UNIT_ID` | the ID of an **Interstitial** ad unit you create for Zen Blocks in AdMob (looks like `ca-app-pub-…/…`) |
-
-Without the two AdMob secrets the app falls back to Google's test ads, which
-earn nothing. For local builds, put the same values in
-`android/local.properties` as `admob.app.id=` and `admob.interstitial.unit.id=`.
 
 If one is missing, the first step of the run fails and names it.
 

@@ -41,6 +41,8 @@ class GameView @JvmOverloads constructor(
 
     interface Listener {
         fun onPickUp()
+        /** Called just before a piece is placed (so the level clock can be brought up to date). */
+        fun onBeforeMove()
         fun onDropBack()
         fun onMove(result: MoveResult)
     }
@@ -120,6 +122,13 @@ class GameView @JvmOverloads constructor(
     private var shakeAmp = 0f
     private var glowStart = 0L
     private var glowColor = Color.WHITE
+
+    /** Tints the board to suit the background colour [base]. */
+    fun setSurfaceColor(base: Int) {
+        panelPaint.color = ColorUtils.blendARGB(base, Color.BLACK, 0.42f)
+        emptyPaint.color = ColorUtils.blendARGB(base, Color.WHITE, 0.07f)
+        invalidate()
+    }
 
     private fun resetAnimations() {
         popStart.fill(0)
@@ -259,6 +268,7 @@ class GameView @JvmOverloads constructor(
         val game = game ?: return
         val slot = dragSlot
         if (ghostRow >= 0) {
+            listener?.onBeforeMove()
             val result = game.place(slot, ghostRow, ghostCol)
             dragSlot = -1; ghostRow = -1
             previewRows = emptyList(); previewCols = emptyList()

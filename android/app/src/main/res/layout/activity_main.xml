@@ -177,6 +177,27 @@
                 tools:text="1,240 points · 18 lines cleared" />
 
             <TextView
+                android:id="@+id/levelCompleteTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                tools:text="Time 4:32" />
+
+            <TextView
+                android:id="@+id/levelCompleteFastest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp"
+                tools:text="Fastest level 3:58" />
+
+            <TextView
                 android:id="@+id/levelCompleteBest"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

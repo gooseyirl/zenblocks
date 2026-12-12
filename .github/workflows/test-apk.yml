@@ -5,7 +5,7 @@
 #
 # It's the R8 release build, signed with a throwaway key made for each run, so
 # it isn't the Play key: uninstall the old test build before installing a new
-# one, and uninstall it before installing from Google Play. Uses test ads.
+# one, and uninstall it before installing from Google Play.
 
 name: Test APK
 
@@ -60,4 +60,4 @@ jobs:
           gh release delete test-build --yes --cleanup-tag || true
           gh release create test-build zen-blocks-test.apk \
             --prerelease --target "$GITHUB_SHA" --title "Test build" \
-            --notes "Test APK from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Uninstall any earlier test build first. Uses test ads."
+            --notes "Test APK from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Uninstall any earlier test build first. "

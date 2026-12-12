@@ -74,4 +74,6 @@ jobs:
           git add android/play/screenshots/phone
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git commit -m "Update Play Store screenshots"
+          # The branch may have moved on while the emulator ran.
+          git pull --rebase --depth=50 origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

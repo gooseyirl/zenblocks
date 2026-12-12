@@ -1,25 +1,19 @@
-Zen Blocks is a block puzzle made for unwinding. Drag pieces onto the board, fill rows and columns, and watch them melt away into drifting petals.
+Zen Blocks is a simple, calm block puzzle you can't lose.
 
-NO GAME OVER
-Every piece you're given always has a place to go. If the board gets tight, a piece that can't fit quietly changes into one that can. You can't get stuck and you can't lose, so there's nothing to stress about. Just play at your own pace.
+There's no game over, no timer counting down and nothing to fail at. Drag a piece onto the board, fill a row or column, and watch it melt away into drifting petals. Then do it again. It's a small escape: somewhere to let your mind go quiet and just play.
 
-100 PIECES A LEVEL
-Each level is 100 pieces. When you finish, you'll see your score, the lines you cleared and how long the level took. Then a fresh board begins. Try to beat your best score, or your fastest level, or don't keep score at all.
+YOU CAN'T LOSE
+Every piece you're given always has a place to go. If the board gets crowded, a piece that can't fit quietly changes into one that can. You never get stuck, so there's no pressure and no reason to rush.
 
-A BACKGROUND THAT DRIFTS
-The background slowly changes colour with every line you clear, through calm shades of dusk, ocean, lagoon, moss, sandstone and twilight. Each new level moves to a new mood. Prefer one colour? Pick it in Settings.
+NATURAL STOPPING POINTS
+Each level is 100 pieces. When you finish one, you get a gentle pause: your score, the lines you cleared and how long you played. It's a good moment to stop, or carry on with a fresh board when you're ready. Your game is saved after every move, so you can put it down at any time.
 
-SOFT, SATISFYING SOUNDS
-Choose between three gentle sound styles: warm wooden marimba, soft chimes, or singing bowls. Every piece lands with a soft tap, and clears ring out in calm, rising notes that climb a little higher with each combo.
+CALM BY DESIGN
+• The background slowly drifts through soft colours as you clear lines, and moves to a new mood each level. Or pick one colour you like.
+• Three gentle sound styles: warm wooden marimba, soft chimes or singing bowls.
+• Soft, simple visuals that are easy on the eyes.
 
-FEATURES
-• Simple drag-and-drop play on an 8x8 board
-• Clear rows and columns together for bigger scores and combos
-• Empty the whole board for a "Perfect calm" bonus
-• See where a piece will land and which lines it will clear before you let go
-• Three sound styles, plus sound and vibration switches
-• Your game is saved after every move
-• Works in portrait and landscape, on phones and tablets
-• No ads, no accounts, no internet needed, no data collected
+NO ADS. NO TRACKING. NOTHING ELSE.
+Zen Blocks has no ads, no in-app purchases, no accounts and no data collection. It doesn't even use the internet. You pay once and the whole game is yours.
 
 Take a breath, place a block, and let the lines go.

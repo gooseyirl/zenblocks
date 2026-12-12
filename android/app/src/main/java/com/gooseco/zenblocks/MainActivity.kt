@@ -38,6 +38,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.NumberFormat
 import kotlin.math.min
+import kotlin.random.Random
 
 class MainActivity : AppCompatActivity(), GameView.Listener {
 
@@ -79,6 +80,11 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
 
         binding.settingsButton.setOnClickListener { showSettings() }
         binding.nextLevelButton.setOnClickListener { nextLevel() }
+        binding.stopButton.setOnClickListener { stopPlaying() }
+        binding.playAgainButton.setOnClickListener { nextLevel() }
+
+        // Stats began in 1.2: count levels already cleared, the rest starts at zero.
+        if (!prefs.hasStats) prefs.statLevels = game.level - 1 + (if (game.isLevelComplete) 1 else 0)
 
         updateHud()
         if (game.isLevelComplete) showLevelComplete(animate = false)
@@ -105,6 +111,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     private fun tickClock() {
         if (clockStart == 0L) return
         val now = SystemClock.elapsedRealtime()
+        if (!game.isLevelComplete) pendingPlayMs += now - clockStart
         game.addPlayTime(now - clockStart)
         clockStart = now
     }
@@ -114,8 +121,15 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         clockStart = 0L
     }
 
+    /** Play time not yet added to [Prefs.statPlayMs]; written with each save. */
+    private var pendingPlayMs = 0L
+
     private fun save() {
         prefs.savedGame = GameSave.encode(game)
+        if (pendingPlayMs > 0) {
+            prefs.statPlayMs += pendingPlayMs
+            pendingPlayMs = 0
+        }
     }
 
     // ---------------------------------------------------------------- GameView.Listener
@@ -134,6 +148,9 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     }
 
     override fun onMove(result: MoveResult) {
+        prefs.statBlocks += 1
+        if (result.placement.lines > 0) prefs.statLines += result.placement.lines
+        if (result.levelComplete) prefs.statLevels += 1
         sounds.place()
         haptic(HapticFeedbackConstants.KEYBOARD_TAP)
         val lines = result.placement.lines
@@ -198,7 +215,6 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     // ---------------------------------------------------------------- HUD and levels
 
     private fun updateHud() {
-        binding.levelText.text = getString(R.string.level_title, game.level)
         binding.scoreText.text = numbers.format(game.levelScore)
         binding.bestText.text = numbers.format(maxOf(game.bestLevelScore, game.levelScore))
         binding.levelProgress.max = game.piecesPerLevel
@@ -233,17 +249,11 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
 
     private fun showLevelComplete(animate: Boolean) {
         if (!game.isLevelComplete || isFinishing) return
-        binding.levelCompleteTitle.text = getString(R.string.level_complete_title, game.level)
+        showSummary(true)
         binding.levelCompleteStats.text = getString(
             R.string.level_complete_stats, numbers.format(game.levelScore), game.linesInLevel,
         )
         binding.levelCompleteTime.text = getString(R.string.level_complete_time, formatTime(game.levelTimeMs))
-        binding.levelCompleteFastest.text =
-            if (game.level > 1 && game.fastestLevelMs == game.levelTimeMs) getString(R.string.level_complete_new_fastest)
-            else getString(R.string.level_complete_fastest, formatTime(game.fastestLevelMs))
-        binding.levelCompleteFastest.visibility = if (game.level > 1) View.VISIBLE else View.GONE
-        binding.levelCompleteBest.visibility =
-            if (game.level > 1 && game.levelScore > 0 && game.levelScore >= game.bestLevelScore) View.VISIBLE else View.GONE
         sizeCard()
         val overlay = binding.levelOverlay
         overlay.visibility = View.VISIBLE
@@ -255,6 +265,33 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
             binding.levelCard.animate().scaleX(1f).scaleY(1f)
                 .setInterpolator(OvershootInterpolator(1.6f)).setDuration(420).start()
         }
+    }
+
+    /** The card shows either the level summary and the continue/stop prompt, or a goodbye. */
+    private fun showSummary(summary: Boolean) {
+        val s = if (summary) View.VISIBLE else View.GONE
+        val g = if (summary) View.GONE else View.VISIBLE
+        listOf(
+            binding.levelCompleteTitle, binding.levelCompleteStats, binding.levelCompleteTime,
+            binding.levelCompletePrompt, binding.nextLevelButton, binding.stopButton,
+        ).forEach { it.visibility = s }
+        binding.goodbyeText.visibility = g
+        binding.playAgainButton.visibility = g
+    }
+
+    /** The player stops after a level: a calm goodbye, never the same one twice in a row. */
+    private fun stopPlaying() {
+        val goodbyes = resources.getStringArray(R.array.goodbyes)
+        val last = prefs.lastGoodbye
+        val pick = if (last !in goodbyes.indices) Random.nextInt(goodbyes.size)
+        else Random.nextInt(goodbyes.size - 1).let { if (it >= last) it + 1 else it }
+        prefs.lastGoodbye = pick
+        binding.goodbyeText.text = goodbyes[pick]
+        val card = binding.levelCard
+        card.animate().alpha(0f).setDuration(200).withEndAction {
+            showSummary(false)
+            card.animate().alpha(1f).setDuration(400).start()
+        }.start()
     }
 
     /** Keeps the card a comfortable width on tablets. */
@@ -370,6 +407,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
                 refreshSettings()
             }
         }
+        view.statsRow.setOnClickListener { dialog.dismiss(); showStats() }
         view.howToPlayRow.setOnClickListener { dialog.dismiss(); showHowToPlay() }
         view.restartRow.setOnClickListener { dialog.dismiss(); confirmRestart() }
 
@@ -427,6 +465,33 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
 
         view.restartRow.isEnabled = !game.isLevelComplete
         view.restartRow.alpha = if (game.isLevelComplete) 0.4f else 1f
+    }
+
+    private fun showStats() {
+        tickClock()
+        save()
+        val rows = listOf(
+            R.string.stats_time_played to formatDuration(prefs.statPlayMs),
+            R.string.stats_levels to numbers.format(prefs.statLevels),
+            R.string.stats_lines to numbers.format(prefs.statLines),
+            R.string.stats_blocks to numbers.format(prefs.statBlocks),
+        )
+        val text = rows.joinToString("\n") { (label, value) -> "${getString(label)}:  $value" }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.stats)
+            .setMessage(text + "\n\n" + getString(R.string.stats_subtitle))
+            .setPositiveButton(R.string.close, null)
+            .show()
+    }
+
+    /** "2 h 15 min", "40 min" or "Under a minute". */
+    private fun formatDuration(ms: Long): String {
+        val minutes = ms / 60_000
+        return when {
+            minutes >= 60 -> getString(R.string.duration_hours_minutes, (minutes / 60).toInt(), (minutes % 60).toInt())
+            minutes >= 1 -> getString(R.string.duration_minutes, minutes.toInt())
+            else -> getString(R.string.duration_under_minute)
+        }
     }
 
     private fun showHowToPlay() {

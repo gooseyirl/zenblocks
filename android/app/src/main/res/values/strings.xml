@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Zen Blocks</string>
-    <string name="level_title">Level %1$d</string>
     <string name="score_value">%1$s</string>
     <string name="score_label">Score</string>
     <string name="best_label">Best level</string>
@@ -13,12 +12,12 @@
     <string name="board_clear">Perfect calm!</string>
     <string name="new_pieces">Fresh pieces</string>
 
-    <string name="level_complete_title">Level %1$d complete</string>
+    <string name="level_complete_title">Nicely done</string>
+    <string name="level_complete_prompt">Would you like to play another level, or stop here for now?</string>
+    <string name="stop_for_now">Stop for now</string>
+    <string name="play_again">Play another level</string>
     <string name="level_complete_stats">%1$s points · %2$d lines cleared</string>
-    <string name="level_complete_best">New best level score!</string>
     <string name="level_complete_time">Time %1$s</string>
-    <string name="level_complete_fastest">Fastest level %1$s</string>
-    <string name="level_complete_new_fastest">Your fastest level yet!</string>
     <string name="next_level">Next level</string>
 
     <string name="setting_sound">Sound</string>
@@ -57,5 +56,26 @@
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
     <string name="close">Close</string>
+    <string name="stats">Stats</string>
+    <string name="stats_subtitle">Kept on this device only.</string>
+    <string name="stats_time_played">Time played</string>
+    <string name="stats_levels">Levels cleared</string>
+    <string name="stats_lines">Lines completed</string>
+    <string name="stats_blocks">Blocks placed</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_under_minute">Under a minute</string>
+    <string-array name="goodbyes">
+        <item>See you next time.</item>
+        <item>Good place to pause. See you soon.</item>
+        <item>Take care — come back whenever you need a quiet moment.</item>
+        <item>The board will be here whenever you\'re ready.</item>
+        <item>Enjoy the rest of your day.</item>
+        <item>Thanks for taking a quiet moment here.</item>
+        <item>Step away feeling a little lighter.</item>
+        <item>Nice and unhurried. Until next time.</item>
+        <item>Here whenever you want to unwind again.</item>
+        <item>Go gently. See you soon.</item>
+    </string-array>
     <string name="game_board_description">Game board. Drag pieces from the tray onto the grid.</string>
 </resources>

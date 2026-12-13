@@ -229,30 +229,77 @@
                 android:text="@string/stop_for_now"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />
+        </LinearLayout>
+    </FrameLayout>
 
-            <!-- Shown instead of everything above when the player stops. -->
+    <!-- Welcome: shown when the app opens, and again with a goodbye when the player stops. -->
+    <FrameLayout
+        android:id="@+id/welcomeOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/welcomeSettingsButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:alpha="0.7"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings"
+            android:src="@drawable/ic_settings" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="40dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/welcomeLogo"
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:importantForAccessibility="no"
+                android:src="@mipmap/ic_launcher_round" />
+
             <TextView
-                android:id="@+id/goodbyeText"
+                android:id="@+id/welcomeTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="20dp"
+                android:layout_marginTop="28dp"
+                android:letterSpacing="0.04"
+                android:text="@string/app_name"
+                android:textColor="@color/text_primary"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/welcomeMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
                 android:fontFamily="serif"
                 android:gravity="center"
                 android:lineSpacingMultiplier="1.15"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="italic"
-                android:visibility="gone"
-                tools:text="Go gently. See you soon." />
+                android:text="@string/welcome_prompt"
+                android:textColor="@color/text_secondary"
+                android:textSize="19sp"
+                android:textStyle="italic" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/closeAppButton"
+                android:id="@+id/welcomeButton"
                 android:layout_width="wrap_content"
                 android:layout_height="56dp"
+                android:layout_marginTop="56dp"
                 android:minWidth="200dp"
-                android:text="@string/close_app"
+                android:text="@string/welcome_begin"
                 android:textSize="17sp"
-                android:visibility="gone"
                 app:cornerRadius="28dp" />
         </LinearLayout>
     </FrameLayout>

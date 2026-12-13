@@ -58,11 +58,20 @@ class SoundFx(private val context: Context, set: SoundSet) {
     private var levelComplete = 0
     private var previewId = 0
 
+    /** A soft, low singing bowl for the welcome screen, whatever the sound set. */
+    private val welcomeId = pool.load(context, R.raw.bowl_clear1, 1)
+    private var welcomeLoaded = false
+    private var welcomePending = false
+
     var set: SoundSet = set
         private set
 
     init {
         pool.setOnLoadCompleteListener { _, id, status ->
+            if (status == 0 && id == welcomeId) {
+                welcomeLoaded = true
+                if (welcomePending) playWelcome()
+            }
             if (status == 0 && id == previewId) {
                 previewId = 0
                 play(id, 0.9f, 1f, preview = true)
@@ -93,6 +102,17 @@ class SoundFx(private val context: Context, set: SoundSet) {
         clear3 = pool.load(context, s.clear3, 1)
         boardClear = pool.load(context, s.boardClear, 1)
         levelComplete = pool.load(context, s.levelComplete, 1)
+    }
+
+    /** The opening chime: quiet and a little deeper than in play. Skipped when sound is off. */
+    fun welcome() {
+        if (welcomeLoaded) playWelcome() else welcomePending = true
+    }
+
+    private fun playWelcome() {
+        welcomePending = false
+        // A short pause first, so it doesn't land on top of the app opening.
+        later(350) { play(welcomeId, 0.3f, 0.84f) }
     }
 
     fun pickUp() = play(pickup, 0.3f, 1f)

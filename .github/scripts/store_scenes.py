@@ -40,8 +40,12 @@ SCENES = {
                "44...1.5"],
         tray="13:0,5:3,25:5", phase=0.86),
     # Level finished: the card with score, lines and time.
+    # The app opens on the welcome screen, which starts a new level after a
+    # finished one, so this scene is one move short: the script drops the 1x1
+    # into row 8's gap, which clears it and finishes the level.
     "complete": dict(
-        level=8, placed=100, score=3120, total=17460, best=3120, lines=41, time=312000, fastest=288000,
+        format="v4", length=100,
+        level=8, placed=100, score=3110, total=17450, best=3120, lines=40, time=312000, fastest=288000,
         board=["..2.....",
                ".22..6..",
                "....66..",
@@ -49,7 +53,7 @@ SCENES = {
                "33...7.4",
                ".....7..",
                ".1......",
-               "11...55."],
+               "1135555."],
         tray="0:1,9:2,3:3", phase=0.45),
     # All the level's pieces placed: the bar glows until the next clear.
     # Not a store screenshot (taken to check the glow, then deleted).

@@ -97,7 +97,14 @@ shot 03-twilight
 
 # 4: level complete card.
 load_scene complete
-sleep 1
+GV=$(view_bounds "Game board*")
+read -r X0 Y0 X1 Y1 < <(python3 "$SCENES" drag "$GV" "$SCALE" 0 1 1 7 7)
+adb shell input motionevent DOWN "$X0" "$Y0"
+for i in 1 2 3 4 5 6; do
+  adb shell input motionevent MOVE $(( X0 + (X1 - X0) * i / 6 )) $(( Y0 + (Y1 - Y0) * i / 6 ))
+done
+adb shell input motionevent UP "$X1" "$Y1"
+sleep 3
 shot 04-level-complete
 
 # Not for the store: the progress bar glowing while the level waits for a clear.

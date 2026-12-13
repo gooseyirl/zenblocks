@@ -13,7 +13,7 @@
     <string name="new_pieces">Fresh pieces</string>
 
     <string name="level_complete_title">Nicely done</string>
-    <string name="level_complete_prompt">Would you like to play another level, or stop here for now?</string>
+    <string name="level_complete_prompt">Would you like to stop here for now, or play another level?</string>
     <string name="stop_for_now">Stop for now</string>
     <string name="close_app">Close app</string>
     <string name="welcome_prompt">Ready to unwind?</string>

@@ -246,7 +246,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.progressGlow.setGlowing(game.isFinishing)
         binding.progressText.text =
             if (game.isFinishing) getString(R.string.pieces_finishing)
-            else getString(R.string.pieces_progress, game.placedInLevel, game.piecesPerLevel)
+            else getString(R.string.pieces_progress, minOf(game.placedInLevel, game.piecesPerLevel), game.piecesPerLevel)
     }
 
     /**
@@ -308,7 +308,9 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         stopClock()
         save()
         closingAfterGoodbye = goodbye != null
-        val hasGame = game.level > 1 || game.placedInLevel > 0 || game.isLevelComplete
+        // Continue only for a level in progress. A finished level was already
+        // wrapped up, so the button starts a fresh one.
+        val hasGame = game.placedInLevel > 0 && !game.isLevelComplete
         binding.welcomeMessage.text = goodbye ?: getString(R.string.welcome_prompt)
         binding.welcomeButton.setText(
             when {
@@ -355,7 +357,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
             binding.welcomeOverlay.alpha = 1f
         }.start()
         clockStart = SystemClock.elapsedRealtime()
-        if (game.isLevelComplete) showLevelComplete(animate = true)
+        if (game.isLevelComplete) nextLevel()
     }
 
     /** Keeps the card a comfortable width on tablets. */

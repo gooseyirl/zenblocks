@@ -15,7 +15,7 @@
     <string name="level_complete_title">Nicely done</string>
     <string name="level_complete_prompt">Would you like to play another level, or stop here for now?</string>
     <string name="stop_for_now">Stop for now</string>
-    <string name="play_again">Play another level</string>
+    <string name="close_app">Close app</string>
     <string name="level_complete_stats">%1$s points · %2$d lines cleared</string>
     <string name="level_complete_time">Time %1$s</string>
     <string name="next_level">Next level</string>

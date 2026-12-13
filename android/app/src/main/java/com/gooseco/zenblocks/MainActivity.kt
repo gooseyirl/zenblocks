@@ -81,7 +81,13 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.settingsButton.setOnClickListener { showSettings() }
         binding.nextLevelButton.setOnClickListener { nextLevel() }
         binding.stopButton.setOnClickListener { stopPlaying() }
-        binding.playAgainButton.setOnClickListener { nextLevel() }
+        // The player has chosen to stop: save and leave. Next time the app opens on
+        // the same card, so they can choose again.
+        binding.closeAppButton.setOnClickListener {
+            stopClock()
+            save()
+            finishAndRemoveTask()
+        }
 
         // Stats began in 1.2: count levels already cleared, the rest starts at zero.
         if (!prefs.hasStats) prefs.statLevels = game.level - 1 + (if (game.isLevelComplete) 1 else 0)
@@ -276,7 +282,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
             binding.levelCompletePrompt, binding.nextLevelButton, binding.stopButton,
         ).forEach { it.visibility = s }
         binding.goodbyeText.visibility = g
-        binding.playAgainButton.visibility = g
+        binding.closeAppButton.visibility = g
     }
 
     /** The player stops after a level: a calm goodbye, never the same one twice in a row. */

@@ -246,7 +246,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.progressGlow.setGlowing(game.isFinishing)
         binding.progressText.text =
             if (game.isFinishing) getString(R.string.pieces_finishing)
-            else getString(R.string.pieces_progress, game.placedInLevel, game.piecesPerLevel)
+            else getString(R.string.pieces_progress, minOf(game.placedInLevel, game.piecesPerLevel), game.piecesPerLevel)
     }
 
     /**

@@ -7,7 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.StringRes
 import com.gooseco.zenblocks.R
-import kotlin.math.min
 import kotlin.math.pow
 import kotlin.random.Random
 
@@ -128,8 +127,12 @@ class SoundFx(private val context: Context, set: SoundSet) {
             lines == 2 -> clear2
             else -> clear1
         }
-        // Two semitones up per combo step, capped at a fifth.
-        val rate = 2f.pow(min((combo - 1).coerceAtLeast(0) * 2, 7) / 12f)
+        // Each clear in a combo moves to the next note of a gentle wave on a
+        // pentatonic scale (up a little, back down, below, and round again), so a
+        // long combo never repeats the same sound twice in a row. A tiny random
+        // detune keeps even single clears from sounding identical.
+        val step = COMBO_WAVE[(combo - 1).coerceAtLeast(0) % COMBO_WAVE.size]
+        val rate = 2f.pow(step / 12f) * (0.99f + Random.nextFloat() * 0.02f)
         later(90) { play(sound, 0.85f, rate) }
     }
 
@@ -149,5 +152,10 @@ class SoundFx(private val context: Context, set: SoundSet) {
     fun release() {
         handler.removeCallbacksAndMessages(null)
         pool.release()
+    }
+
+    private companion object {
+        /** Semitone steps for successive clears in a combo: small moves, never a big jump. */
+        val COMBO_WAVE = intArrayOf(0, 2, 4, 7, 4, 2, 0, -3, -5, -3)
     }
 }

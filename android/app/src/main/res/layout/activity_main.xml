@@ -246,14 +246,14 @@
                 tools:text="Go gently. See you soon." />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/playAgainButton"
-                style="@style/Widget.Material3.Button.TextButton"
+                android:id="@+id/closeAppButton"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:text="@string/play_again"
-                android:textColor="@color/text_secondary"
-                android:textSize="15sp"
-                android:visibility="gone" />
+                android:layout_height="56dp"
+                android:minWidth="200dp"
+                android:text="@string/close_app"
+                android:textSize="17sp"
+                android:visibility="gone"
+                app:cornerRadius="28dp" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

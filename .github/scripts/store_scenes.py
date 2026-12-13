@@ -2,7 +2,7 @@
 """Helpers for store_screenshots.sh.
 
   store_scenes.py prefs SCENE OUT.xml   write the app's SharedPreferences for a scene
-  store_scenes.py bounds DUMP.xml DESC  print "left top right bottom" of the view with that content-desc
+  store_scenes.py bounds DUMP.xml DESC  print "left top right bottom" of the view with that content-desc (or text=A|B)
   store_scenes.py drag GAMEVIEW_BOUNDS DENSITY SLOT SHAPE_W SHAPE_H ROW COL
       print "x0 y0 x1 y1": touch the tray slot, then where the finger must be
       for the piece to land with its top-left square at ROW,COL. Mirrors the
@@ -105,10 +105,12 @@ def prefs(scene, out):
 
 
 def bounds(dump, desc):
+    """DESC is a content-desc (a trailing * matches a prefix), or text=A|B for a view showing text A or B."""
     text = open(dump, encoding="utf-8").read()
+    texts = desc[5:].split("|") if desc.startswith("text=") else []
     for node in re.finditer(r"<node [^>]*>", text):
         n = node.group(0)
-        if f'content-desc="{desc}"' in n or (desc.endswith("*") and f'content-desc="{desc[:-1]}' in n):
+        if any(f'text="{t}"' in n for t in texts) or f'content-desc="{desc}"' in n or (desc.endswith("*") and f'content-desc="{desc[:-1]}' in n):
             b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
             print(*b.groups())
             return

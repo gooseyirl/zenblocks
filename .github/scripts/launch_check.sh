@@ -30,6 +30,21 @@ sleep 12
 shot launch
 check launch
 
+# Past the welcome screen (Begin / Continue).
+start_game() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
+  if B=$(python3 .github/scripts/store_scenes.py bounds ui.xml "text=Begin|Continue"); then
+    read -r L T R BT <<< "$B"
+    adb shell input tap $(( (L + R) / 2 )) $(( (T + BT) / 2 ))
+    sleep 2
+  else
+    echo "No Begin/Continue button found"
+  fi
+}
+start_game
+shot game
+
 # Screen size, to aim drags at the tray (bottom) and the board (middle).
 read -r W H < <(adb shell wm size | awk -F'[ x]' '/Physical/ {print $3, $4}')
 echo "Screen ${W}x${H}"
@@ -61,5 +76,6 @@ check rotation
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" || true
 sleep 6
+start_game
 shot relaunch
 check relaunch

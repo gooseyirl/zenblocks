@@ -43,6 +43,10 @@ load_scene() {
   adb shell run-as "$PKG" cp /data/local/tmp/zb.xml shared_prefs/zenblocks.xml
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
   sleep 4
+  # The app opens on the welcome screen: tap Begin / Continue.
+  read -r L T R B < <(view_bounds "text=Begin|Continue")
+  adb shell input tap $(( (L + R) / 2 )) $(( (T + B) / 2 ))
+  sleep 2
 }
 
 view_bounds() {
@@ -61,6 +65,13 @@ view_bounds() {
   adb logcat -d -s ActivityManager:E AndroidRuntime:E | tail -40 >&2 || true
   python3 "$SCENES" bounds work/ui.xml "$1"
 }
+
+# Not for the store: the welcome screen, to check it (deleted again).
+adb shell am force-stop "$PKG"
+adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+sleep 6
+shot x-welcome
+rm -f "$OUT/x-welcome.png"
 
 # 1 + 2: dragging a piece that will clear a row and a column, then the clear.
 load_scene drag

@@ -81,24 +81,34 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.settingsButton.setOnClickListener { showSettings() }
         binding.nextLevelButton.setOnClickListener { nextLevel() }
         binding.stopButton.setOnClickListener { stopPlaying() }
-        // The player has chosen to stop: save and leave. Next time the app opens on
-        // the same card, so they can choose again.
-        binding.closeAppButton.setOnClickListener {
-            stopClock()
-            save()
-            finishAndRemoveTask()
+        binding.welcomeSettingsButton.setOnClickListener { showSettings() }
+        binding.welcomeButton.setOnClickListener {
+            if (closingAfterGoodbye) {
+                // The player has chosen to stop: save and leave. Next time the app
+                // opens on the welcome screen again.
+                stopClock()
+                save()
+                finishAndRemoveTask()
+            } else {
+                hideWelcome()
+            }
         }
 
         // Stats began in 1.2: count levels already cleared, the rest starts at zero.
         if (!prefs.hasStats) prefs.statLevels = game.level - 1 + (if (game.isLevelComplete) 1 else 0)
 
         updateHud()
-        if (game.isLevelComplete) showLevelComplete(animate = false)
+        if (savedInstanceState == null) {
+            binding.content.visibility = View.INVISIBLE
+            showWelcome(goodbye = null)
+        }
+        else if (game.isLevelComplete) showLevelComplete(animate = false)
     }
 
     override fun onResume() {
         super.onResume()
-        clockStart = SystemClock.elapsedRealtime()
+        // The level clock only runs while the game itself is on screen.
+        clockStart = if (welcomeShowing) 0L else SystemClock.elapsedRealtime()
     }
 
     override fun onPause() {
@@ -247,7 +257,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         val length = prefs.levelLength
         if (length != game.piecesPerLevel && game.placedInLevel == 0 && !game.isLevelComplete) {
             game.restartLevel(length)
-            clockStart = SystemClock.elapsedRealtime()
+            clockStart = if (welcomeShowing) 0L else SystemClock.elapsedRealtime()
             save()
         }
         updateHud()
@@ -255,7 +265,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
 
     private fun showLevelComplete(animate: Boolean) {
         if (!game.isLevelComplete || isFinishing) return
-        showSummary(true)
+        binding.levelCompleteTitle.setText(R.string.level_complete_title)
         binding.levelCompleteStats.text = getString(
             R.string.level_complete_stats, numbers.format(game.levelScore), game.linesInLevel,
         )
@@ -273,31 +283,79 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         }
     }
 
-    /** The card shows either the level summary and the continue/stop prompt, or a goodbye. */
-    private fun showSummary(summary: Boolean) {
-        val s = if (summary) View.VISIBLE else View.GONE
-        val g = if (summary) View.GONE else View.VISIBLE
-        listOf(
-            binding.levelCompleteTitle, binding.levelCompleteStats, binding.levelCompleteTime,
-            binding.levelCompletePrompt, binding.nextLevelButton, binding.stopButton,
-        ).forEach { it.visibility = s }
-        binding.goodbyeText.visibility = g
-        binding.closeAppButton.visibility = g
-    }
-
-    /** The player stops after a level: a calm goodbye, never the same one twice in a row. */
+    /** The player stops after a level: back to the calm opening screen, with a goodbye. */
     private fun stopPlaying() {
         val goodbyes = resources.getStringArray(R.array.goodbyes)
         val last = prefs.lastGoodbye
         val pick = if (last !in goodbyes.indices) Random.nextInt(goodbyes.size)
         else Random.nextInt(goodbyes.size - 1).let { if (it >= last) it + 1 else it }
         prefs.lastGoodbye = pick
-        binding.goodbyeText.text = goodbyes[pick]
-        val card = binding.levelCard
-        card.animate().alpha(0f).setDuration(200).withEndAction {
-            showSummary(false)
-            card.animate().alpha(1f).setDuration(400).start()
+        showWelcome(goodbye = goodbyes[pick])
+    }
+
+    // ---------------------------------------------------------------- welcome
+
+    private val welcomeShowing: Boolean get() = binding.welcomeOverlay.visibility == View.VISIBLE
+
+    /** True when the welcome screen is showing a goodbye, so its button closes the app. */
+    private var closingAfterGoodbye = false
+
+    /**
+     * The quiet opening screen: logo, name, a gentle question and one button.
+     * With [goodbye] it is the closing screen instead: the message and "Close app".
+     */
+    private fun showWelcome(goodbye: String?) {
+        stopClock()
+        save()
+        closingAfterGoodbye = goodbye != null
+        val hasGame = game.level > 1 || game.placedInLevel > 0 || game.isLevelComplete
+        binding.welcomeMessage.text = goodbye ?: getString(R.string.welcome_prompt)
+        binding.welcomeButton.setText(
+            when {
+                goodbye != null -> R.string.close_app
+                hasGame -> R.string.welcome_continue
+                else -> R.string.welcome_begin
+            },
+        )
+        val overlay = binding.welcomeOverlay
+        overlay.alpha = 1f
+        overlay.visibility = View.VISIBLE
+        // Everything behind fades away; the welcome's parts drift in one after another.
+        listOf(binding.content, binding.levelOverlay).forEach { v ->
+            if (v.visibility == View.VISIBLE) {
+                v.animate().alpha(0f).setDuration(500).withEndAction {
+                    v.visibility = View.INVISIBLE
+                    v.alpha = 1f
+                }.start()
+            }
+        }
+        val parts = listOf(
+            binding.welcomeLogo, binding.welcomeTitle, binding.welcomeMessage,
+            binding.welcomeButton, binding.welcomeSettingsButton,
+        )
+        val first = if (goodbye != null) 400L else 150L
+        parts.forEachIndexed { i, v ->
+            val target = if (v === binding.welcomeSettingsButton) 0.7f else 1f
+            v.alpha = 0f
+            v.translationY = 8 * resources.displayMetrics.density
+            v.animate().alpha(target).translationY(0f)
+                .setStartDelay(first + i * 260L).setDuration(1100)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }
+        if (goodbye == null) sounds.welcome()
+    }
+
+    private fun hideWelcome() {
+        if (!welcomeShowing) return
+        binding.content.alpha = 0f
+        binding.content.visibility = View.VISIBLE
+        binding.content.animate().alpha(1f).setDuration(500).start()
+        binding.welcomeOverlay.animate().alpha(0f).setDuration(400).withEndAction {
+            binding.welcomeOverlay.visibility = View.GONE
+            binding.welcomeOverlay.alpha = 1f
         }.start()
+        clockStart = SystemClock.elapsedRealtime()
+        if (game.isLevelComplete) showLevelComplete(animate = true)
     }
 
     /** Keeps the card a comfortable width on tablets. */

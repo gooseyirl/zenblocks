@@ -156,7 +156,7 @@ class GameState(
     }
 
     private fun deal() {
-        generator.nextSet(board, TRAY_SIZE, finishing = isFinishing).forEachIndexed { i, p -> tray[i] = p }
+        generator.nextSet(board, TRAY_SIZE).forEachIndexed { i, p -> tray[i] = p }
     }
 
     /** Swaps any tray piece that has nowhere to go. Returns the swapped slots. */

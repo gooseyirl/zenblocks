@@ -12,8 +12,8 @@ import kotlin.random.Random
  *    still in the tray that no longer fits anywhere.
  *
  * It also rewards building up: shapes that would clear several lines at once
- * are picked more often, and when one can clear [BIG_CLEAR] or more, a new
- * set always includes it.
+ * are picked more often, and whenever a clear is possible, a new set always
+ * includes a shape that makes the biggest clear on offer.
  *
  * A board always has an empty square (a full board would be all full rows,
  * which clear), and the 1x1 block fits any empty square, so there is always
@@ -22,17 +22,14 @@ import kotlin.random.Random
 class PieceGenerator(private val random: Random = Random.Default) {
 
     /**
-     * Three new pieces for [board]. With [finishing] (the level's pieces are
-     * all placed and it ends on the next clear) a set always includes a shape
-     * that clears at least one line, if any shape can.
+     * Three new pieces for [board]. Whenever some shape could clear a line, the
+     * set includes one that clears as many lines at once as any shape can, so
+     * a gap the player has set up always gets a piece that fills it.
      */
-    fun nextSet(board: Board, count: Int = 3, finishing: Boolean = false): List<Piece> {
+    fun nextSet(board: Board, count: Int = 3): List<Piece> {
         val candidates = candidates(board)
         val weighted = candidates.map { it.shape to it.weight }
-        // When the board is set up for a big clear (three or more lines at
-        // once), always offer a shape that makes it, so building up pays off.
-        val need = if (finishing) 1 else BIG_CLEAR
-        val big = candidates.filter { it.bestLines >= need }
+        val big = candidates.filter { it.bestLines >= 1 }
         val bigPick = if (big.isEmpty()) null else {
             val most = big.maxOf { it.bestLines }
             pick(big.filter { it.bestLines == most }.map { it.shape to it.weight })

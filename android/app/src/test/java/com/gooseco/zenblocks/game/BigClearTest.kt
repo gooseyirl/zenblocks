@@ -25,13 +25,13 @@ class BigClearTest {
     }
 
     @Test
-    fun finishingALevelAlwaysOffersAClear() {
+    fun anyPossibleClearIsAlwaysOffered() {
         // Row 7 is full except for column 0.
         val board = Board()
         for (c in 1 until Board.SIZE) board.place(Shapes.single, 0, 7, c)
         val generator = PieceGenerator(Random(8))
         repeat(100) {
-            val set = generator.nextSet(board, finishing = true)
+            val set = generator.nextSet(board)
             assertTrue(set.any { bestLines(board, it.shape) >= 1 })
         }
     }

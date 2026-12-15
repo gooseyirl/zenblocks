@@ -6,6 +6,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- The scene's ambient layer (rain, snow, stars...), behind everything else. -->
+    <com.gooseco.zenblocks.ui.SceneView
+        android:id="@+id/sceneView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/content"
         android:layout_width="match_parent"
@@ -209,14 +216,17 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />
 
-            <!-- Both choices look the same: stopping is just as good a choice as playing on. -->
+            <!-- Both choices are the same size: stopping is just as good a choice as
+                 playing on. They differ only in colour, a calm blue and the warm accent. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/stopButton"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="20dp"
                 android:text="@string/stop_for_now"
+                android:textColor="@color/button_stop_text"
                 android:textSize="17sp"
+                app:backgroundTint="@color/button_stop"
                 app:cornerRadius="28dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -224,10 +234,48 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="10dp"
-                android:text="@string/next_level"
+                android:text="@string/play_a_little_more"
                 android:textSize="17sp"
                 app:cornerRadius="28dp" />
         </LinearLayout>
+    </FrameLayout>
+
+    <!-- A short breathing pause between a level's end and the level card. Tap to skip. -->
+    <FrameLayout
+        android:id="@+id/breathOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B3101420"
+        android:clickable="true"
+        android:contentDescription="@string/breath_skip"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/breathCircle"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_breath" />
+
+        <TextView
+            android:id="@+id/breathText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            tools:text="Breathe in" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="48dp"
+            android:alpha="0.6"
+            android:text="@string/breath_skip"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
     </FrameLayout>
 
     <!-- Welcome: shown when the app opens, and again with a goodbye when the player stops. -->

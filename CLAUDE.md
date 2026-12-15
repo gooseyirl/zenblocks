@@ -7,10 +7,13 @@ Guidance for Claude Code when working in this repository.
 Zen Blocks: a relaxing block-placement puzzle for Android. Drag pieces from a
 tray of three onto an 8x8 board; full rows and columns clear. **There is no
 game over**: every piece offered always has somewhere to go. A level is a set
-number of pieces placed: 50, 100 or 200 (Short, Medium, Long in Settings, default Medium; best score and fastest time are kept per length), and then the level ends on the next move that clears a line (`GameState.isFinishing`; the generator then always offers a clearing piece if one exists); the level-complete card shows the time it took and asks whether to stop or play on (two equal buttons, Stop for now first). The app opens on a quiet welcome screen (logo, name, "Ready to unwind?", Begin/Continue, a settings icon, a soft low singing-bowl chime unless sound is off); "Begin" after a finished level starts a fresh one (only a level in progress says Continue); stopping returns there with one of 10 goodbye messages (never the same twice in a row) and a Close app button. CI scripts tap through it by its button text (`store_scenes.py bounds ... text=Begin|Continue`). The level number is never shown; levels cleared, lines, blocks and play time are kept as local stats (Settings > Stats). No ads, no
-internet permission. The background drifts through calming colours (1% of the
-cycle per cleared line, 25% per new level), or stays a fixed colour chosen in
-Settings. Three sound sets: Warm wood, Soft chimes, Singing bowls (default when no choice is saved).
+number of pieces placed: 50, 100 or 200 (Short, Medium, Long in Settings, default Medium; best score and fastest time are kept per length), and then the level ends on the next move that clears a line (`GameState.isFinishing`; the generator then always offers a clearing piece if one exists); a short skippable breathing pause follows (one slow breath, Settings can turn it off), then the level-complete card shows the time it took and asks whether to stop or play a little more (two equal-sized buttons, Stop for now first in a calm blue, Play a little more in the accent). Changing the level length restarts a level in progress. The app opens on a quiet welcome screen (logo, name, "Ready to unwind?", Begin/Continue, a settings icon, a soft low singing-bowl chime unless sound is off); "Begin" after a finished level starts a fresh one (only a level in progress says Continue); stopping returns there with one of 10 goodbye messages (never the same twice in a row) and a Close app button. CI scripts tap through it by its button text (`store_scenes.py bounds ... text=Begin|Continue`). The level number is never shown; levels cleared, lines, blocks and play time are kept as local stats (Settings > Stats). No ads, no
+internet permission. Every 3 cleared levels the scene changes (`game/Scene.kt`: dawn
+motes, rain, forest fireflies, snow, night stars, drawn by `ui/SceneView.kt`);
+within a scene the background drifts between its colours (1% of the cycle per
+cleared line, 25% per new level). A fixed colour chosen in Settings turns
+scenes off. Line clears play the next note of a wandering pentatonic tune
+(`game/Melody.kt`), with a harmony note for multi-line clears. Three sound sets: Warm wood, Soft chimes, Singing bowls (default when no choice is saved).
 
 - Package: `com.gooseco.zenblocks`, app under `android/`
 - AGP 9.5.3 with built-in Kotlin 2.4.21, Gradle 9.9.3, compileSdk 37, targetSdk 36, minSdk 24
@@ -24,7 +27,9 @@ Settings. Three sound sets: Warm wood, Soft chimes, Singing bowls (default when 
   - `PieceGenerator.kt` deals sets that fit, weighted towards multi-line clears (whenever any shape can clear a line, a set always includes one that clears the most lines possible, see `BigClearTest`); `replacementFor` swaps a piece that no longer fits
   - `GameState.kt` tray, level (`piecesPerLevel`: 50/100/200), scoring, combo, level time; calls `ensurePlayable()` after every move
   - `GameSave.kt` hand-written save string (no reflection, so no R8 keep rules)
-  - `BackgroundCycle.kt` background colours and how far they move per line / level
+  - `BackgroundCycle.kt` the fixed background colours and how far the drift moves per line / level
+  - `Scene.kt` the scenes, their colours and ambient effect, one per 3 cleared levels
+  - `Melody.kt` the tune line clears play
 - `ui/GameView.kt` drawing, drag and drop, all in-game animations (clock-driven in `onDraw`)
 - `ui/GlowView.kt` the breathing glow behind the progress bar: soft from 90% full, much stronger once all pieces are placed (`isFinishing`); the bar itself shifts from `progress_start` to `accent` as the level fills (`MainActivity.updateHud`)
 - `audio/SoundFx.kt` SoundPool, one `SoundSet` loaded at a time; sounds in `res/raw` (`wood_`, `chime_`, `bowl_`) come from `tools/make_sounds.py`

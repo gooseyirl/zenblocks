@@ -104,7 +104,12 @@ for i in 1 2 3 4 5 6; do
   adb shell input motionevent MOVE $(( X0 + (X1 - X0) * i / 6 )) $(( Y0 + (Y1 - Y0) * i / 6 ))
 done
 adb shell input motionevent UP "$X1" "$Y1"
-sleep 3
+# The breathing pause comes first (not for the store), then a tap skips to the card.
+sleep 4
+shot x-breath
+rm -f "$OUT/x-breath.png"
+adb shell input tap 540 960
+sleep 2
 shot 04-level-complete
 
 # Not for the store: the progress bar glowing while the level waits for a clear.

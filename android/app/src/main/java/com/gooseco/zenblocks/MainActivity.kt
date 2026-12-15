@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
@@ -31,6 +32,7 @@ import com.gooseco.zenblocks.game.BackgroundCycle
 import com.gooseco.zenblocks.game.GameSave
 import com.gooseco.zenblocks.game.GameState
 import com.gooseco.zenblocks.game.MoveResult
+import com.gooseco.zenblocks.game.Scene
 import com.gooseco.zenblocks.settings.Prefs
 import com.gooseco.zenblocks.ui.GameView
 import com.gooseco.zenblocks.ui.GlowView
@@ -56,6 +58,12 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     private var shownPhase = 0f
     private var backgroundAnimator: ValueAnimator? = null
 
+    /** The scene showing, and the one it is fading from ([sceneMix] 0 = old, 1 = new). */
+    private var scene = Scene.DAWN
+    private var previousScene = Scene.DAWN
+    private var sceneMix = 1f
+    private var sceneAnimator: ValueAnimator? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -73,6 +81,9 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
 
         binding.root.background = background
         shownPhase = prefs.backgroundPhase
+        scene = Scene.forLevels(prefs.statLevels)
+        previousScene = scene
+        binding.sceneView.setAmbient(if (prefs.backgroundStatic >= 0) null else scene.ambient, fade = false)
         applyBackground()
 
         game = GameSave.decode(prefs.savedGame) ?: GameState.newGame(length = prefs.levelLength)
@@ -82,6 +93,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         binding.settingsButton.setOnClickListener { showSettings() }
         binding.nextLevelButton.setOnClickListener { nextLevel() }
         binding.stopButton.setOnClickListener { stopPlaying() }
+        binding.breathOverlay.setOnClickListener { endBreath() }
         binding.welcomeSettingsButton.setOnClickListener { showSettings() }
         binding.welcomeButton.setOnClickListener {
             if (closingAfterGoodbye) {
@@ -121,6 +133,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     override fun onDestroy() {
         super.onDestroy()
         backgroundAnimator?.cancel()
+        sceneAnimator?.cancel()
         sounds.release()
     }
 
@@ -172,7 +185,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         haptic(HapticFeedbackConstants.KEYBOARD_TAP)
         val lines = result.placement.lines
         if (lines > 0) {
-            sounds.clear(lines, result.combo)
+            sounds.clear(lines)
             binding.gameView.postDelayed({
                 haptic(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK)
             }, 100)
@@ -184,7 +197,9 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         save()
         if (result.levelComplete) {
             sounds.levelComplete()
-            binding.gameView.postDelayed({ showLevelComplete(animate = true) }, 1100)
+            binding.gameView.postDelayed({
+                if (prefs.breathingOn) showBreath() else showLevelComplete(animate = true)
+            }, 1100)
         }
     }
 
@@ -217,8 +232,29 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     /** The top colour the background is showing right now. */
     private fun currentBackgroundColor(): Int {
         val static = prefs.backgroundStatic
-        return if (static in BackgroundCycle.colors.indices) BackgroundCycle.colors[static]
-        else BackgroundCycle.colorAt(shownPhase)
+        if (static in BackgroundCycle.colors.indices) return BackgroundCycle.colors[static]
+        val now = scene.colorAt(shownPhase)
+        return if (sceneMix >= 1f) now else BackgroundCycle.blend(previousScene.colorAt(shownPhase), now, sceneMix)
+    }
+
+    /** Moves to the scene for the levels cleared so far, fading colour and ambience across. */
+    private fun updateScene() {
+        val next = Scene.forLevels(prefs.statLevels)
+        if (next == scene) return
+        previousScene = scene
+        scene = next
+        if (prefs.backgroundStatic >= 0) return
+        binding.sceneView.setAmbient(next.ambient)
+        sceneAnimator?.cancel()
+        sceneAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 2500
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener {
+                sceneMix = it.animatedValue as Float
+                applyBackground()
+            }
+            start()
+        }
     }
 
     private fun applyBackground() {
@@ -257,15 +293,16 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     }
 
     /**
-     * Call after writing [Prefs.levelLength]. The new length starts with the next
-     * level, or straight away if nothing has been placed in this one yet.
+     * Call after writing [Prefs.levelLength]. A level in progress starts again
+     * fresh at the new length; a finished one uses it for the next level.
      */
     fun onLevelLengthChanged() {
         val length = prefs.levelLength
-        if (length != game.piecesPerLevel && game.placedInLevel == 0 && !game.isLevelComplete) {
+        if (length != game.piecesPerLevel && !game.isLevelComplete) {
             game.restartLevel(length)
             clockStart = if (welcomeShowing) 0L else SystemClock.elapsedRealtime()
             save()
+            binding.gameView.onNewLevel()
         }
         updateHud()
     }
@@ -288,6 +325,55 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
             binding.levelCard.animate().scaleX(1f).scaleY(1f)
                 .setInterpolator(OvershootInterpolator(1.6f)).setDuration(420).start()
         }
+    }
+
+    // ---------------------------------------------------------------- breathing pause
+
+    private var breathing = false
+
+    /**
+     * One slow breath between the level's end and the level card: the circle
+     * grows as you breathe in and shrinks as you breathe out. Tap to skip.
+     */
+    private fun showBreath() {
+        if (!game.isLevelComplete || isFinishing || breathing) return
+        breathing = true
+        val overlay = binding.breathOverlay
+        val circle = binding.breathCircle
+        overlay.alpha = 0f
+        overlay.visibility = View.VISIBLE
+        overlay.animate().alpha(1f).setDuration(600).start()
+        circle.scaleX = 0.5f
+        circle.scaleY = 0.5f
+        binding.breathText.setText(R.string.breath_in)
+        binding.breathText.alpha = 1f
+        circle.animate().scaleX(1f).scaleY(1f).setStartDelay(400).setDuration(BREATH_IN_MS)
+            .setInterpolator(AccelerateDecelerateInterpolator())
+            .withEndAction {
+                if (!breathing) return@withEndAction
+                binding.breathText.animate().alpha(0f).setDuration(300).withEndAction {
+                    binding.breathText.setText(R.string.breath_out)
+                    binding.breathText.animate().alpha(1f).setDuration(400).start()
+                }.start()
+                circle.animate().scaleX(0.5f).scaleY(0.5f).setStartDelay(300).setDuration(BREATH_OUT_MS)
+                    .setInterpolator(AccelerateDecelerateInterpolator())
+                    .withEndAction { endBreath() }
+                    .start()
+            }
+            .start()
+    }
+
+    private fun endBreath() {
+        if (!breathing) return
+        breathing = false
+        binding.breathCircle.animate().cancel()
+        binding.breathText.animate().cancel()
+        binding.breathOverlay.animate().cancel()
+        binding.breathOverlay.animate().alpha(0f).setDuration(400).withEndAction {
+            binding.breathOverlay.visibility = View.GONE
+            binding.breathOverlay.alpha = 1f
+        }.start()
+        showLevelComplete(animate = true)
     }
 
     /** The player stops after a level: back to the calm opening screen, with a goodbye. */
@@ -385,7 +471,8 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
             binding.levelOverlay.visibility = View.GONE
             binding.levelOverlay.alpha = 1f
         }.start()
-        // A clear change of scene for the new level.
+        // A clear change of colour for the new level, and every few levels a new scene.
+        updateScene()
         shiftBackground(BackgroundCycle.STEP_PER_LEVEL, 1600)
         binding.gameView.onNewLevel()
         updateHud()
@@ -428,6 +515,8 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         // Sound and touch
         view.soundSwitch.isChecked = prefs.soundOn
         view.hapticsSwitch.isChecked = prefs.hapticsOn
+        view.breathingSwitch.isChecked = prefs.breathingOn
+        view.breathingSwitch.setOnCheckedChangeListener { _, on -> prefs.breathingOn = on }
         view.soundSwitch.setOnCheckedChangeListener { _, on ->
             prefs.soundOn = on
             sounds.enabled = on
@@ -464,6 +553,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
                 setOnClickListener {
                     prefs.backgroundStatic = i - 1
                     shownPhase = prefs.backgroundPhase
+                    binding.sceneView.setAmbient(if (i == 0) scene.ambient else null)
                     applyBackground()
                     refreshSettings()
                 }
@@ -518,7 +608,8 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
                 shape = GradientDrawable.OVAL
                 if (i == 0) {
                     gradientType = GradientDrawable.SWEEP_GRADIENT
-                    colors = BackgroundCycle.colors + BackgroundCycle.colors[0]
+                    val scenes = Scene.entries.map { it.colors[1] }
+                    colors = (scenes + scenes[0]).toIntArray()
                 } else {
                     setColor(BackgroundCycle.colors[i - 1])
                 }
@@ -533,7 +624,7 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
         val length = prefs.levelLength
         lengthPills(view).forEach { (pill, n) -> pill.isSelected = n == length }
         view.levelLengthHint.setText(
-            if (length != game.piecesPerLevel) R.string.level_length_next_hint else R.string.level_length_hint
+            R.string.level_length_hint
         )
 
         view.restartRow.isEnabled = !game.isLevelComplete
@@ -591,6 +682,9 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
     }
 
     companion object {
+        const val BREATH_IN_MS = 4000L
+        const val BREATH_OUT_MS = 5000L
+
         /** 4:32, or 1:02:10 for an hour or more. */
         fun formatTime(ms: Long): String {
             val total = ms / 1000

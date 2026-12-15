@@ -13,7 +13,7 @@
     <string name="new_pieces">Fresh pieces</string>
 
     <string name="level_complete_title">Nicely done</string>
-    <string name="level_complete_prompt">Would you like to stop here for now, or play another level?</string>
+    <string name="level_complete_prompt">Would you like to stop here for now, or play a little more?</string>
     <string name="stop_for_now">Stop for now</string>
     <string name="close_app">Close app</string>
     <string name="welcome_prompt">Ready to unwind?</string>
@@ -21,13 +21,17 @@
     <string name="welcome_continue">Continue</string>
     <string name="level_complete_stats">%1$s points · %2$d lines cleared</string>
     <string name="level_complete_time">Time %1$s</string>
-    <string name="next_level">Next level</string>
+    <string name="play_a_little_more">Play a little more</string>
+    <string name="breath_in">Breathe in</string>
+    <string name="breath_out">and out</string>
+    <string name="breath_skip">Tap to skip</string>
+    <string name="setting_breathing">Breathe between levels</string>
 
     <string name="setting_sound">Sound</string>
     <string name="setting_haptics">Vibration</string>
     <string name="setting_background">Background</string>
     <string name="setting_sounds">Sound style</string>
-    <string name="background_shifting">Gently shifting</string>
+    <string name="background_shifting">Changing scenes</string>
     <string name="background_dusk">Dusk</string>
     <string name="background_ocean">Ocean</string>
     <string name="background_lagoon">Lagoon</string>
@@ -42,15 +46,14 @@
     <string name="settings_section_sound_style">Sound style</string>
     <string name="settings_section_background">Background</string>
     <string name="settings_section_play">Play</string>
-    <string name="background_shifting_hint">Drifts a little with every line you clear.</string>
+    <string name="background_shifting_hint">Dawn, rain, forest, snow and night, changing every few levels and drifting a little with each line you clear.</string>
     <string name="background_static_hint">Stays this colour while you play.</string>
     <string name="sound_style_muted_hint">Sound is off. Tap a style to hear it anyway.</string>
     <string name="setting_level_length">Level length</string>
     <string name="level_length_short">Short · 50</string>
     <string name="level_length_medium">Medium · 100</string>
     <string name="level_length_long">Long · 200</string>
-    <string name="level_length_hint">How many pieces make a level.</string>
-    <string name="level_length_next_hint">Starts with your next level.</string>
+    <string name="level_length_hint">How many pieces make a level. Changing it starts a fresh level.</string>
     <string name="settings_tagline">No winning. No losing. Just calm.</string>
     <string name="how_to_play">How to play</string>
     <string name="how_to_play_text">Drag pieces from the tray onto the board. Fill a whole row or column to clear it.\n\nThere is no game over: every piece you are given always has a place to go. If a piece stops fitting, it quietly changes into one that does.\n\nPlace 50, 100 or 200 pieces (Short, Medium or Long in Settings), then clear one more line to finish the level. Clear lines in a row for a combo, and empty the whole board for a big bonus.\n\nThe background drifts to a new colour with every line you clear, and moves on further with each level. You can pick a fixed colour in Settings.</string>

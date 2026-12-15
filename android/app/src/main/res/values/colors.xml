@@ -26,5 +26,9 @@
     <color name="block_sky">#FF93B5EC</color>
     <color name="block_wisteria">#FFB9A3E3</color>
 
+    <!-- "Stop for now" on the level card: a calm blue beside the warm "Play a little more". -->
+    <color name="button_stop">#FFA9C2E8</color>
+    <color name="button_stop_text">#FF1D2333</color>
+
     <color name="ic_launcher_background">#FF1D2333</color>
 </resources>

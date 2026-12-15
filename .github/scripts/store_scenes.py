@@ -29,6 +29,7 @@ SCENES = {
         tray="3:2,9:4,26:6", phase=0.02),
     # A calm board in the evening colours.
     "twilight": dict(
+        levels=12,
         level=11, placed=72, score=2140, total=24410, best=3380, lines=33, time=240000, fastest=271000,
         board=["........",
                ".66..33.",
@@ -44,6 +45,7 @@ SCENES = {
     # finished one, so this scene is one move short: the script drops the 1x1
     # into row 8's gap, which clears it and finishes the level.
     "complete": dict(
+        levels=8,
         format="v4", length=100,
         level=8, placed=100, score=3110, total=17450, best=3120, lines=40, time=312000, fastest=288000,
         board=["..2.....",
@@ -58,6 +60,7 @@ SCENES = {
     # All the level's pieces placed: the bar glows until the next clear.
     # Not a store screenshot (taken to check the glow, then deleted).
     "finishing": dict(
+        levels=6,
         format="v4", length=100,
         level=4, placed=100, score=2050, total=6900, best=2400, lines=27, time=198000, fastest=301000,
         board=["........",
@@ -71,6 +74,7 @@ SCENES = {
         tray="0:1,9:2,3:3", phase=0.3),
     # Settings open over a game.
     "settings": dict(
+        levels=3,
         level=3, placed=28, score=610, total=3890, best=1450, lines=9, time=80000, fastest=301000,
         board=["........",
                "........",
@@ -98,11 +102,13 @@ def prefs(scene, out):
         game = "|".join(str(x) for x in [
             "v2", s["level"], s["placed"], s["score"], s["total"], s["best"], 0, 0, s["lines"],
             board, s["tray"], s["time"], s["fastest"]])
+    # Levels cleared so far picks the scene (3 levels each: dawn, rain, forest, snow, night).
+    levels = f'\n    <int name="stat_levels" value="{s["levels"]}" />' if "levels" in s else ""
     xml = f"""<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <string name="game">{escape(game)}</string>
     <float name="bg_phase" value="{s['phase']}" />
-    <int name="sound_set" value="0" />
+    <int name="sound_set" value="0" />{levels}
 </map>
 """
     open(out, "w").write(xml)

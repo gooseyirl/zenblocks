@@ -91,7 +91,11 @@ adb shell input motionevent UP "$X1" "$Y1"
 sleep 0.25
 shot 02-clear
 
-# 3: calm board, twilight colours.
+# The emulator starts with animations off. Turn the animator back on from here,
+# so the scene's ambient layer (night stars) and the breathing pause show.
+adb shell settings put global animator_duration_scale 1
+
+# 3: calm board, night scene.
 load_scene twilight
 shot 03-twilight
 
@@ -104,7 +108,12 @@ for i in 1 2 3 4 5 6; do
   adb shell input motionevent MOVE $(( X0 + (X1 - X0) * i / 6 )) $(( Y0 + (Y1 - Y0) * i / 6 ))
 done
 adb shell input motionevent UP "$X1" "$Y1"
-sleep 3
+# The breathing pause comes first (not for the store), then a tap skips to the card.
+sleep 4
+shot x-breath
+rm -f "$OUT/x-breath.png"
+adb shell input tap 540 960
+sleep 2
 shot 04-level-complete
 
 # Not for the store: the progress bar glowing while the level waits for a clear.

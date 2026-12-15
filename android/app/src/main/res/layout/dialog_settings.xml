@@ -64,6 +64,13 @@
                 android:id="@+id/hapticsSwitch"
                 style="@style/ZenSettingsSwitch"
                 android:text="@string/setting_haptics" />
+
+            <View style="@style/ZenSettingsHairline" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/breathingSwitch"
+                style="@style/ZenSettingsSwitch"
+                android:text="@string/setting_breathing" />
         </LinearLayout>
 
         <!-- Sound style: three tiles, tapping one plays it. -->

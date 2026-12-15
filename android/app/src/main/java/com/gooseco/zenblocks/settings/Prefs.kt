@@ -16,6 +16,11 @@ class Prefs(context: Context) {
         set(v) = prefs.edit().putBoolean(KEY_HAPTICS, v).apply()
 
     /** Index into SoundFx.SoundSet. Singing bowls (2) until the player picks one. */
+    /** A slow breath between the end of a level and the level card. On by default. */
+    var breathingOn: Boolean
+        get() = prefs.getBoolean(KEY_BREATHING, true)
+        set(v) = prefs.edit().putBoolean(KEY_BREATHING, v).apply()
+
     var soundSet: Int
         get() = prefs.getInt(KEY_SOUND_SET, DEFAULT_SOUND_SET)
         set(v) = prefs.edit().putInt(KEY_SOUND_SET, v).apply()
@@ -75,6 +80,7 @@ class Prefs(context: Context) {
         const val KEY_LAST_GOODBYE = "last_goodbye"
         const val KEY_SOUND = "sound"
         const val KEY_HAPTICS = "haptics"
+        const val KEY_BREATHING = "breathing"
         const val KEY_SOUND_SET = "sound_set"
         const val KEY_BG_STATIC = "bg_static"
         const val KEY_BG_PHASE = "bg_phase"

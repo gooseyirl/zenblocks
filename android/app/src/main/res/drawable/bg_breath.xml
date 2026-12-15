@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The breathing circle between levels: a soft glow with a faint rim. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="50%p"
+        android:startColor="#55F4A6B8"
+        android:centerColor="#33F4A6B8"
+        android:endColor="#14F4A6B8" />
+    <stroke android:width="1.5dp" android:color="#66F4A6B8" />
+</shape>

@@ -21,12 +21,12 @@ Settings. Three sound sets: Warm wood, Soft chimes, Singing bowls (default when 
 - `game/` pure Kotlin, no Android imports (unit-testable on the JVM):
   - `Shape.kt` piece catalogue (`Shapes.all`; ids are saved, so only append)
   - `Board.kt` grid, placement, line clears, preview of clears
-  - `PieceGenerator.kt` deals sets that fit, weighted towards multi-line clears (a set always includes a shape that clears 3+ lines when one exists, see `BigClearTest`); `replacementFor` swaps a piece that no longer fits
+  - `PieceGenerator.kt` deals sets that fit, weighted towards multi-line clears (whenever any shape can clear a line, a set always includes one that clears the most lines possible, see `BigClearTest`); `replacementFor` swaps a piece that no longer fits
   - `GameState.kt` tray, level (`piecesPerLevel`: 50/100/200), scoring, combo, level time; calls `ensurePlayable()` after every move
   - `GameSave.kt` hand-written save string (no reflection, so no R8 keep rules)
   - `BackgroundCycle.kt` background colours and how far they move per line / level
 - `ui/GameView.kt` drawing, drag and drop, all in-game animations (clock-driven in `onDraw`)
-- `ui/GlowView.kt` the soft breathing glow behind the progress bar while `isFinishing`; the bar itself shifts from `progress_start` to `accent` as the level fills (`MainActivity.updateHud`)
+- `ui/GlowView.kt` the breathing glow behind the progress bar: soft from 90% full, much stronger once all pieces are placed (`isFinishing`); the bar itself shifts from `progress_start` to `accent` as the level fills (`MainActivity.updateHud`)
 - `audio/SoundFx.kt` SoundPool, one `SoundSet` loaded at a time; sounds in `res/raw` (`wood_`, `chime_`, `bowl_`) come from `tools/make_sounds.py`
 - `settings/Prefs.kt` settings, background phase, saved game, stats
 - `MainActivity.kt` HUD, level clock, background, level-complete card, settings, saving

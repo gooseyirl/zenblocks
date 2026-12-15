@@ -33,6 +33,7 @@ import com.gooseco.zenblocks.game.GameState
 import com.gooseco.zenblocks.game.MoveResult
 import com.gooseco.zenblocks.settings.Prefs
 import com.gooseco.zenblocks.ui.GameView
+import com.gooseco.zenblocks.ui.GlowView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -243,7 +244,13 @@ class MainActivity : AppCompatActivity(), GameView.Listener {
                 filled,
             ),
         )
-        binding.progressGlow.setGlowing(game.isFinishing)
+        binding.progressGlow.setLevel(
+            when {
+                game.isFinishing -> GlowView.FULL
+                !game.isLevelComplete && filled >= 0.9f -> GlowView.SOFT
+                else -> GlowView.OFF
+            },
+        )
         binding.progressText.text =
             if (game.isFinishing) getString(R.string.pieces_finishing)
             else getString(R.string.pieces_progress, minOf(game.placedInLevel, game.piecesPerLevel), game.piecesPerLevel)

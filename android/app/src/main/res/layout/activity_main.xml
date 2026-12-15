@@ -97,12 +97,12 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Glows behind the bar once the level's pieces are placed: 8dp larger all round, centred on it. -->
+        <!-- Glows behind the bar once the level's pieces are placed: 14dp larger all round, centred on it. -->
         <com.gooseco.zenblocks.ui.GlowView
             android:id="@+id/progressGlow"
             android:layout_width="0dp"
-            android:layout_height="24dp"
-            android:layout_marginHorizontal="12dp"
+            android:layout_height="36dp"
+            android:layout_marginHorizontal="6dp"
             android:importantForAccessibility="no"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

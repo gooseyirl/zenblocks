@@ -91,7 +91,11 @@ adb shell input motionevent UP "$X1" "$Y1"
 sleep 0.25
 shot 02-clear
 
-# 3: calm board, twilight colours.
+# The emulator starts with animations off. Turn the animator back on from here,
+# so the scene's ambient layer (night stars) and the breathing pause show.
+adb shell settings put global animator_duration_scale 1
+
+# 3: calm board, night scene.
 load_scene twilight
 shot 03-twilight
 

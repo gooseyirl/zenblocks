@@ -85,8 +85,8 @@ final class GameController: ObservableObject, GameViewListener {
     private var shownPhase = 0.0
     private var backgroundTween: Tween?
     /** The scene showing, and the one it is fading from (sceneMix 0 = old, 1 = new). */
-    private var scene = Scene.dawn
-    private var previousScene = Scene.dawn
+    private var scene = ZenScene.dawn
+    private var previousScene = ZenScene.dawn
     private var sceneMix = 1.0
     private var sceneTween: Tween?
     private var breathToken = 0
@@ -112,7 +112,7 @@ final class GameController: ObservableObject, GameViewListener {
         game = GameSave.decode(prefs.savedGame) ?? GameState.newGame(length: prefs.levelLength)
 
         shownPhase = prefs.backgroundPhase
-        scene = Scene.forLevels(prefs.statLevels)
+        scene = ZenScene.forLevels(prefs.statLevels)
         previousScene = scene
         sceneView.setAmbient(prefs.backgroundStatic >= 0 ? nil : scene.ambient, fade: false)
         applyBackground()
@@ -259,7 +259,7 @@ final class GameController: ObservableObject, GameViewListener {
 
     /** Moves to the scene for the levels cleared so far, fading colour and ambience across. */
     private func updateScene() {
-        let next = Scene.forLevels(prefs.statLevels)
+        let next = ZenScene.forLevels(prefs.statLevels)
         if next == scene { return }
         previousScene = scene
         scene = next
@@ -533,7 +533,7 @@ final class GameController: ObservableObject, GameViewListener {
             game.place(slot, spot.row, spot.col)
             count += 1
         }
-        if defaults.object(forKey: "ZBScene") != nil, let s = Scene(rawValue: defaults.integer(forKey: "ZBScene")) {
+        if defaults.object(forKey: "ZBScene") != nil, let s = ZenScene(rawValue: defaults.integer(forKey: "ZBScene")) {
             scene = s
             previousScene = s
             sceneView.setAmbient(s.ambient, fade: false)

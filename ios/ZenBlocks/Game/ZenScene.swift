@@ -6,7 +6,7 @@ import Foundation
  * colours (the background drifts between them as lines clear, like
  * BackgroundCycle) and a gentle ambient effect drawn behind the board.
  */
-enum Scene: Int, CaseIterable {
+enum ZenScene: Int, CaseIterable {
     case dawn, rain, forest, snow, night
 
     enum Ambient {
@@ -41,7 +41,7 @@ enum Scene: Int, CaseIterable {
     }
 
     /** The scene for a player who has cleared levelsCleared levels. */
-    static func forLevels(_ levelsCleared: Int) -> Scene {
+    static func forLevels(_ levelsCleared: Int) -> ZenScene {
         allCases[(max(0, levelsCleared) / levelsPerScene) % allCases.count]
     }
 }

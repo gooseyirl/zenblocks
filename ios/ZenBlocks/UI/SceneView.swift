@@ -18,10 +18,10 @@ final class SceneView: UIView {
 
     /** One effect and how visible it is (0..1). */
     private final class Layer {
-        let ambient: Scene.Ambient
+        let ambient: ZenScene.Ambient
         var particles: [Particle]
         var strength: CGFloat = 0
-        init(_ ambient: Scene.Ambient, _ particles: [Particle]) {
+        init(_ ambient: ZenScene.Ambient, _ particles: [Particle]) {
             self.ambient = ambient
             self.particles = particles
         }
@@ -30,7 +30,7 @@ final class SceneView: UIView {
     private var layers: [Layer] = []
     private var lastFrame: CFTimeInterval = 0
     private var link: CADisplayLink?
-    private(set) var ambient: Scene.Ambient?
+    private(set) var ambient: ZenScene.Ambient?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -82,7 +82,7 @@ final class SceneView: UIView {
     }
 
     /** Shows newAmbient, cross-fading from whatever was showing. nil fades everything out. */
-    func setAmbient(_ newAmbient: Scene.Ambient?, fade: Bool = true) {
+    func setAmbient(_ newAmbient: ZenScene.Ambient?, fade: Bool = true) {
         if newAmbient == ambient && !layers.isEmpty { return }
         ambient = newAmbient
         if let newAmbient, !layers.contains(where: { $0.ambient == newAmbient }) {
@@ -97,7 +97,7 @@ final class SceneView: UIView {
         setNeedsDisplay()
     }
 
-    private func makeParticles(_ a: Scene.Ambient) -> [Particle] {
+    private func makeParticles(_ a: ZenScene.Ambient) -> [Particle] {
         let count: Int
         switch a {
         case .motes: count = 26

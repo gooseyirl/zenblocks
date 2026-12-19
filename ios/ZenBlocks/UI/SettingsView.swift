@@ -236,7 +236,7 @@ struct SettingsView: View {
         return Button { c.chooseBackground(i) } label: {
             ZStack {
                 if i == 0 {
-                    let colors = Scene.allCases.map { Color(argb: $0.colors[1]) }
+                    let colors = ZenScene.allCases.map { Color(argb: $0.colors[1]) }
                     Circle().fill(AngularGradient(colors: colors + [colors[0]], center: .center))
                     Image(systemName: "water.waves")
                         .font(.system(size: 16, weight: .semibold))

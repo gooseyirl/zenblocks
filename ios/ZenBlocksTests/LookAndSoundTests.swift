@@ -50,11 +50,11 @@ final class LookAndSoundTests: XCTestCase {
     }
 
     func testScenesChangeEveryFewLevelsAndLoop() {
-        XCTAssertEqual(.dawn, Scene.forLevels(0))
-        XCTAssertEqual(.dawn, Scene.forLevels(Scene.levelsPerScene - 1))
-        XCTAssertEqual(.rain, Scene.forLevels(Scene.levelsPerScene))
-        XCTAssertEqual(.dawn, Scene.forLevels(Scene.levelsPerScene * Scene.allCases.count))
-        let s = Scene.forest
+        XCTAssertEqual(.dawn, ZenScene.forLevels(0))
+        XCTAssertEqual(.dawn, ZenScene.forLevels(ZenScene.levelsPerScene - 1))
+        XCTAssertEqual(.rain, ZenScene.forLevels(ZenScene.levelsPerScene))
+        XCTAssertEqual(.dawn, ZenScene.forLevels(ZenScene.levelsPerScene * ZenScene.allCases.count))
+        let s = ZenScene.forest
         XCTAssertEqual(s.colors[0], s.colorAt(0))
         XCTAssertEqual(s.colors[1], s.colorAt(1 / Double(s.colors.count)))
     }

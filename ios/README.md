@@ -47,3 +47,11 @@ The `iOS build check` workflow runs on a Mac for every push that touches
 build for devices, and screenshots of the main screens. Debug builds accept
 `-ZBDemo welcome|play|complete|breath|settings` (plus `-ZBMoves n`,
 `-ZBScene n`) to open straight on a screen with a demo game.
+
+## Upload from GitHub (no Mac needed)
+
+`.github/workflows/ios-app-store.yml` ("iOS App Store upload", run by hand)
+archives, signs with automatic signing via an App Store Connect API key
+(Admin role) and uploads. Secrets: `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`,
+`APPSTORE_KEY_P8`. Its `version` input must match the version in App Store
+Connect; the build number is the run number.

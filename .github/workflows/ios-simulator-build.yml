@@ -1,0 +1,75 @@
+# Builds the iOS app for the Simulator and attaches it, zipped, to a GitHub
+# pre-release called "iOS Simulator build" (tag ios-simulator-build),
+# replacing the previous one. To try it on a Mac without cloning: download
+# the zip, unzip it, start Simulator (Xcode > Open Developer Tool >
+# Simulator) and drag ZenBlocks.app onto the simulated phone.
+#
+# It's the Release build, ad-hoc signed (Simulator needs no Apple account),
+# for both Apple silicon and Intel Macs. Before publishing, it is installed
+# and launched on a simulator here to check it starts.
+
+name: iOS Simulator build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    paths: ['ios/**', '.github/workflows/ios-simulator-build.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-simulator-build
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Choose Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Build for the Simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project ZenBlocks.xcodeproj -scheme ZenBlocks -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            -quiet 2>&1 | tail -50
+          APP=build/sim/Build/Products/Release-iphonesimulator/ZenBlocks.app
+          lipo -info "$APP/ZenBlocks"
+          ditto -c -k --keepParent "$APP" "$GITHUB_WORKSPACE/ZenBlocks-Simulator.zip"
+          ls -la "$GITHUB_WORKSPACE/ZenBlocks-Simulator.zip"
+
+      - name: Check it installs and starts
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))
+          ')
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          rm -rf /tmp/check && mkdir /tmp/check && ditto -x -k ZenBlocks-Simulator.zip /tmp/check
+          xcrun simctl install "$UDID" /tmp/check/ZenBlocks.app
+          xcrun simctl launch "$UDID" com.gooseco.zenblocks
+          sleep 8
+          xcrun simctl spawn "$UDID" launchctl list | grep -q com.gooseco.zenblocks && echo "Running."
+
+      - name: Publish as the "iOS Simulator build" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-simulator-build --yes --cleanup-tag || true
+          gh release create ios-simulator-build ZenBlocks-Simulator.zip \
+            --prerelease --target "$GITHUB_SHA" --title "iOS Simulator build" \
+            --notes "Zen Blocks for the iOS Simulator, built from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Unzip, start Simulator (Xcode > Open Developer Tool > Simulator), then drag ZenBlocks.app onto the simulated phone."

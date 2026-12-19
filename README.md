@@ -7,6 +7,6 @@ per level, soft sounds, blocks that dissolve into petals, and a background that
 slowly drifts through calming scenes as you clear lines. No ads.
 
 - Android: `android/`. See `.github/PLAY_RELEASE_SETUP.md` for releasing to Google Play.
-- iOS: `ios/ZenBlocks.xcodeproj` (Xcode 16 or later). See `ios/README.md`.
+- iOS: `ios/ZenBlocks.xcodeproj` (Xcode 16 or later). See `ios/README.md`. The "iOS Simulator build" pre-release has a zipped app to drag onto a running Simulator.
 
 See `CLAUDE.md` for the code layout.

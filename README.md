@@ -1,10 +1,12 @@
 # Zen Blocks
 
-A calm block puzzle for Android that you can't lose. Drag pieces onto the
-board and fill rows and columns to clear them. Every piece you're given always
-has a place to go, so there's no game over: just 100 pieces per level, soft
-sounds, blocks that dissolve into petals, and a background that slowly drifts
-through calming colours as you clear lines. No ads.
+A calm block puzzle for Android and iOS that you can't lose. Drag pieces onto
+the board and fill rows and columns to clear them. Every piece you're given
+always has a place to go, so there's no game over: just a set number of pieces
+per level, soft sounds, blocks that dissolve into petals, and a background that
+slowly drifts through calming scenes as you clear lines. No ads.
 
-See `CLAUDE.md` for the code layout and `.github/PLAY_RELEASE_SETUP.md` for
-releasing to Google Play.
+- Android: `android/`. See `.github/PLAY_RELEASE_SETUP.md` for releasing to Google Play.
+- iOS: `ios/ZenBlocks.xcodeproj` (Xcode 16 or later). See `ios/README.md`.
+
+See `CLAUDE.md` for the code layout.

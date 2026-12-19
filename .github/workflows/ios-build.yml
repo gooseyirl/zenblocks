@@ -46,9 +46,11 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild test -project ZenBlocks.xcodeproj -scheme ZenBlocks \
             -destination "id=$UDID" -derivedDataPath build/dd \
-            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -vE '^\s*$' | tail -200
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log \
+            | grep -E "error:|Test Case .* failed|Executed [0-9]+ tests|\*\* TEST"
 
       - name: Release build for devices
         working-directory: ios

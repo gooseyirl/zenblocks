@@ -71,7 +71,7 @@ struct SettingsView: View {
                         Text("Level length")
                             .font(.zen(17))
                             .foregroundStyle(primary)
-                        HStack(spacing: 10) {
+                        HStack(spacing: 8) {
                             ForEach(Array(zip(["Short", "Medium", "Long"], GameState.levelLengths)), id: \.1) { name, n in
                                 lengthPill("\(name) · \(n)", n)
                             }
@@ -262,9 +262,10 @@ struct SettingsView: View {
         let selected = c.levelLength == length
         return Button { c.chooseLength(length) } label: {
             Text(title)
-                .font(.zen(15))
+                .font(.zen(14))
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 6)
                 .foregroundStyle(selected ? accent : primary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)

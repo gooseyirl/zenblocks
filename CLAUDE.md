@@ -15,7 +15,7 @@ cleared line, 25% per new level). A fixed colour chosen in Settings turns
 scenes off. Line clears play the next note of a wandering pentatonic tune
 (`game/Melody.kt`), with a harmony note for multi-line clears. Three sound sets: Warm wood, Soft chimes, Singing bowls (default when no choice is saved).
 
-- Package: `com.gooseco.zenblocks`, app under `android/`
+- Package: `com.gooseco.zenblocks`, Android app under `android/`, iOS app under `ios/` (see `ios/README.md`)
 - AGP 9.5.3 with built-in Kotlin 2.4.21, Gradle 9.9.3, compileSdk 37, targetSdk 36, minSdk 24
 - Views + one custom `GameView` (Canvas), no Compose
 
@@ -36,8 +36,22 @@ scenes off. Line clears play the next note of a wandering pentatonic tune
 - `settings/Prefs.kt` settings, background phase, saved game, stats
 - `MainActivity.kt` HUD, level clock, background, level-complete card, settings, saving
 
+## iOS (`ios/`)
+
+A native port (SwiftUI screens, UIKit `GameView`/`SceneView`) of the same game,
+bundle ID `com.gooseco.zenblocks`, iOS 17+. `ios/ZenBlocks/Game/` mirrors the
+Android `game/` package file for file (Android's `Scene` is `ZenScene`) and
+uses the same save format; `App/GameController.swift` is the `MainActivity`
+counterpart. When changing game rules, text or behaviour, change both apps.
+The Xcode project uses folder-synced groups (no per-file entries). Cloud
+sessions can't build iOS: the `iOS build check` workflow runs the tests on a
+Mac simulator and prints screenshots as `SHOT <name> <base64 jpeg>` log lines.
+Paul archives and uploads from Xcode himself; keep `MARKETING_VERSION` equal to
+Android's `versionName`.
+
 The never-lose guarantee is tested in `app/src/test/.../NeverLoseTest.kt`
-(random and worst-possible players over many levels). Keep it passing.
+(random and worst-possible players over many levels), and on iOS in
+`ios/ZenBlocksTests/NeverLoseTests.swift`. Keep both passing.
 
 ## Build and test
 

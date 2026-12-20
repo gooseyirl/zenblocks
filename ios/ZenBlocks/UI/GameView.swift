@@ -42,6 +42,7 @@ final class GameView: UIView {
     private var slotRects = Array(repeating: CGRect.zero, count: GameState.traySize)
     private var trayCell: CGFloat = 0
     private var boardSize = Board.defaultSize
+    private var laidOutSize = CGSize.zero
 
     private var panelColor = Palette.boardPanel
     private var emptyColor: UInt32 = 0xFF23_2B3B
@@ -134,7 +135,13 @@ final class GameView: UIView {
         @objc func tick() { view?.setNeedsDisplay() }
     }
 
-    private func clock() -> Double { CACurrentMediaTime() * 1000 }
+    private func clock() -> Double {
+        let now = CACurrentMediaTime() * 1000
+        #if DEBUG
+        if let clockLimit { return min(now, clockLimit) }
+        #endif
+        return now
+    }
 
     private func requestFrame() {
         setNeedsDisplay()
@@ -191,9 +198,48 @@ final class GameView: UIView {
         let slot = slotRects[0]
         trayCell = min(cell * 0.62, min(slot.width, slot.height) / 5.2)
         // A rotation mid-drag would leave the piece in a stale place.
-        dragSlot = -1; ghostRow = -1; returning = nil
+        if bounds.size != laidOutSize {
+            laidOutSize = bounds.size
+            dragSlot = -1; ghostRow = -1; returning = nil
+        }
         setNeedsDisplay()
     }
+
+    // ------------------------------------------------------------------ store screenshots
+
+    #if DEBUG
+    /** When set, animations stop at this clock() time (for screenshots of one exact frame). */
+    private var clockLimit: Double?
+
+    /**
+     * Holds the piece in slot as if a finger were dragging it so its top-left
+     * square lands at row, col, moved by nudge squares (so both the lifted
+     * piece and its landing preview show).
+     */
+    func demoHold(slot: Int, row: Int, col: Int, nudge: CGPoint = .zero) {
+        guard let game, let piece = game.tray[slot], cell > 0 else { return }
+        returning = nil
+        dragSlot = slot
+        dragStart = clock() - 1000
+        dragPoint = CGPoint(
+            x: boardRect.minX + (CGFloat(col) + CGFloat(piece.shape.width) / 2 + nudge.x) * cell,
+            y: boardRect.minY + (CGFloat(row) + CGFloat(piece.shape.height) + 1.1 + nudge.y) * cell)
+        updateGhost()
+        requestFrame()
+    }
+
+    /** Drops the piece in slot at row, col, as a player would. */
+    func demoDrop(slot: Int, row: Int, col: Int) {
+        demoHold(slot: slot, row: row, col: col)
+        guard dragSlot >= 0 else { return }
+        drop()
+    }
+
+    /** Stops the animations ms from now. */
+    func demoFreeze(afterMs ms: Double) {
+        clockLimit = clock() + ms
+    }
+    #endif
 
     // ------------------------------------------------------------------ touch
 

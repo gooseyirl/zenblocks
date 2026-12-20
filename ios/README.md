@@ -48,6 +48,16 @@ build for devices, and screenshots of the main screens. Debug builds accept
 `-ZBDemo welcome|play|complete|breath|settings` (plus `-ZBMoves n`,
 `-ZBScene n`) to open straight on a screen with a demo game.
 
+## App Store screenshots
+
+`iOS App Store screenshots` (`ios-store-screenshots.yml`, run by hand or on a
+push to a claude/ branch that changes it or its scripts) shoots the same five
+scenes as the Play Store set on a 6.9" iPhone Pro Max and a 13" iPad Pro, with
+a clean status bar (9:41, full battery), checks the sizes, flattens any alpha
+and commits the PNGs to `ios/screenshots/iphone/` and `ios/screenshots/ipad/`.
+Debug builds stage the scenes with `-ZBStore drag|clear|twilight|complete|settings`
+(boards from `.github/scripts/store_scenes.py`, in `GameController.runStoreScene`).
+
 ## Upload from GitHub (no Mac needed)
 
 `.github/workflows/ios-app-store.yml` ("iOS App Store upload", run by hand)

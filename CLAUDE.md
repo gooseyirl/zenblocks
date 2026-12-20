@@ -46,6 +46,8 @@ counterpart. When changing game rules, text or behaviour, change both apps.
 The Xcode project uses folder-synced groups (no per-file entries). Cloud
 sessions can't build iOS: the `iOS build check` workflow runs the tests on a
 Mac simulator and prints screenshots as `SHOT <name> <base64 jpeg>` log lines.
+`iOS App Store screenshots` commits the store set to `ios/screenshots/` (see
+`ios/README.md`); keep its `-ZBStore` scenes in step with `store_scenes.py`.
 Paul archives and uploads from Xcode himself; keep `MARKETING_VERSION` equal to
 Android's `versionName`.
 

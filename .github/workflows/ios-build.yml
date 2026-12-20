@@ -43,11 +43,15 @@ jobs:
               m = re.search(r"iOS-(\d+)-(\d+)", k)
               return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
           runtimes = sorted((k for k in devices if "iOS" in k and devices[k]), key=ver)
-          phones = [d for d in devices[runtimes[-1]] if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]]
-          phones = phones or [d for d in devices[runtimes[-1]] if d["name"].startswith("iPhone")]
+          # A plain one-screen iPhone: "iPhone N Pro", else "iPhone N", else any iPhone.
+          names = devices[runtimes[-1]]
+          phones = ([d for d in names if re.fullmatch(r"iPhone \d+ Pro", d["name"])]
+                    or [d for d in names if re.fullmatch(r"iPhone \d+", d["name"])]
+                    or [d for d in names if d["name"].startswith("iPhone")])
           print(phones[0]["udid"])
           ')
           echo "Simulator: $UDID"
+          xcrun simctl list devices | grep "$UDID"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: Unit tests

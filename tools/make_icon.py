@@ -82,5 +82,5 @@ try:
 except OSError:
     font = small = None
 d.text((470, 168), "Zen Blocks", fill=(243, 239, 230), font=font)
-d.text((474, 268), "No winning. No losing. Just calm.", fill=(244, 166, 184), font=small)
+d.text((474, 268), "No winning. No losing. Just blocks.", fill=(244, 166, 184), font=small)
 fgimg.convert("RGB").save(os.path.join(extra, "feature_graphic.png"))

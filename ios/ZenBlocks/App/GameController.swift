@@ -17,6 +17,7 @@ final class GameController: ObservableObject, GameViewListener {
 
     static let breathInSeconds = 4.0
     static let breathOutSeconds = 5.0
+    static let welcomePrompt = "No winning. No losing.\nJust blocks."
 
     static let goodbyes = [
         "See you next time.",
@@ -51,7 +52,7 @@ final class GameController: ObservableObject, GameViewListener {
     // ---- Screens ----
     @Published private(set) var contentVisible = false
     @Published private(set) var welcomeShowing = true
-    @Published private(set) var welcomeMessage = "Ready to unwind?"
+    @Published private(set) var welcomeMessage = GameController.welcomePrompt
     /** nil after a goodbye: iOS apps don't close themselves, so the goodbye simply stays. */
     @Published private(set) var welcomeButton: String? = "Begin"
     /** Changes each time the welcome screen is shown, so its parts drift in again. */
@@ -391,7 +392,7 @@ final class GameController: ObservableObject, GameViewListener {
         // wrapped up, so the button starts a fresh one.
         let hasGame = game.placedInLevel > 0 && !game.isLevelComplete
         welcomeIsGoodbye = goodbye != nil
-        welcomeMessage = goodbye ?? "Ready to unwind?"
+        welcomeMessage = goodbye ?? GameController.welcomePrompt
         welcomeButton = goodbye != nil ? nil : (hasGame ? "Continue" : "Begin")
         welcomeID += 1
         withAnimation(.easeInOut(duration: 0.5)) {

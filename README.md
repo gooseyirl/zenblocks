@@ -1,6 +1,8 @@
 # Zen Blocks
 
-A calm block puzzle for Android and iOS that you can't lose. Drag pieces onto
+**No winning. No losing. Just blocks.**
+
+A calm block puzzle for Android and iOS. Drag pieces onto
 the board and fill rows and columns to clear them. Every piece you're given
 always has a place to go, so there's no game over: just a set number of pieces
 per level, soft sounds, blocks that dissolve into petals, and a background that

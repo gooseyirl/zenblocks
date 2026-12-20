@@ -94,7 +94,7 @@ struct SettingsView: View {
                         .opacity(c.canRestart ? 1 : 0.4)
                 }
 
-                Text("No winning. No losing. Just calm.")
+                Text("No winning. No losing. Just blocks.")
                     .font(.zen(15))
                     .foregroundStyle(secondary)
                     .frame(maxWidth: .infinity)

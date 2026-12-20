@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - name: Check secrets
@@ -48,8 +48,12 @@ jobs:
 
       - name: Choose Xcode
         run: |
+          ls -d /Applications/Xcode_*.app
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
+          # Apple needs the iOS 27 SDK (Xcode 27) for uploads from April 2027.
+          MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          [ "$MAJOR" -ge 27 ] || { echo "::error::Newest Xcode here is $MAJOR; Xcode 27 or later is required"; exit 1; }
 
       - name: Write the API key
         env:

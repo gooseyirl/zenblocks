@@ -38,7 +38,11 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
-          runtimes = sorted((k for k in devices if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[1].split("-")])
+          import re
+          def ver(k):
+              m = re.search(r"iOS-(\d+)-(\d+)", k)
+              return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+          runtimes = sorted((k for k in devices if "iOS" in k and devices[k]), key=ver)
           phones = [d for d in devices[runtimes[-1]] if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]]
           phones = phones or [d for d in devices[runtimes[-1]] if d["name"].startswith("iPhone")]
           print(phones[0]["udid"])

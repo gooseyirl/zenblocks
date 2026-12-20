@@ -3,8 +3,9 @@
 # > Run workflow. The build then appears in App Store Connect (TestFlight
 # tab) after Apple's processing, ready to pick for the version and submit.
 #
-# Signing is automatic: Xcode uses the App Store Connect API key to fetch or
-# create the certificate and profile. The key needs the Admin role.
+# Signing is automatic at export: Xcode uses the App Store Connect API key to
+# get a cloud-managed distribution certificate and an App Store profile. The
+# key needs the Admin role.
 # Repo secrets:
 #   APPSTORE_KEY_ID      the key's ID (10 characters)
 #   APPSTORE_ISSUER_ID   the Issuer ID shown above the keys list
@@ -28,7 +29,7 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - name: Check secrets
@@ -47,8 +48,12 @@ jobs:
 
       - name: Choose Xcode
         run: |
+          ls -d /Applications/Xcode_*.app
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
+          # Apple needs the iOS 27 SDK (Xcode 27) for uploads from April 2027.
+          MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          [ "$MAJOR" -ge 27 ] || { echo "::error::Newest Xcode here is $MAJOR; Xcode 27 or later is required"; exit 1; }
 
       - name: Write the API key
         env:
@@ -68,10 +73,12 @@ jobs:
         run: |
           set -o pipefail
           echo "Version $VERSION, build $GITHUB_RUN_NUMBER"
+          # Unsigned here: the team has no devices, so there is no development
+          # profile to sign an archive with. The export step signs it for the
+          # App Store with Apple's cloud-managed distribution certificate.
           xcodebuild archive -project ZenBlocks.xcodeproj -scheme ZenBlocks -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/ZenBlocks.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             2>&1 | grep -vE '^\s*$' | tail -80
 

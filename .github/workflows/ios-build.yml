@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -28,18 +28,39 @@ jobs:
       - name: Choose Xcode and a simulator
         run: |
           set -euo pipefail
+          ls -d /Applications/Xcode_*.app
           LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$LATEST"
           xcodebuild -version
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"]
-          runtimes = sorted((k for k in devices if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[1].split("-")])
-          phones = [d for d in devices[runtimes[-1]] if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]]
-          phones = phones or [d for d in devices[runtimes[-1]] if d["name"].startswith("iPhone")]
-          print(phones[0]["udid"])
-          ')
+          # Apple needs the iOS 27 SDK (Xcode 27) for uploads from April 2027.
+          MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          [ "$MAJOR" -ge 27 ] || { echo "::error::Newest Xcode here is $MAJOR; Xcode 27 or later is required"; exit 1; }
+          # A plain one-screen iPhone ("iPhone N Pro", else "iPhone N") on the newest
+          # iOS runtime. Some images only ship odd devices, so make one if needed.
+          UDID=$(python3 - <<'PY'
+          import json, re, subprocess
+          def j(*a): return json.loads(subprocess.check_output(["xcrun", "simctl", "list", *a, "-j"]))
+          def ver(k):
+              m = re.search(r"iOS-(\d+)-(\d+)", k)
+              return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+          plain = [r"iPhone \d+ Pro", r"iPhone \d+"]
+          devices = j("devices", "available")["devices"]
+          runtime = max((k for k in devices if "iOS" in k), key=ver)
+          for pat in plain:
+              hit = [d for d in devices[runtime] if re.fullmatch(pat, d["name"])]
+              if hit:
+                  print(hit[0]["udid"]); raise SystemExit
+          types = j("devicetypes")["devicetypes"]
+          for pat in plain:
+              hit = sorted((t for t in types if re.fullmatch(pat, t["name"])), key=lambda t: int(re.search(r"\d+", t["name"]).group()))
+              if hit:
+                  out = subprocess.check_output(["xcrun", "simctl", "create", "ZB " + hit[-1]["name"], hit[-1]["identifier"], runtime])
+                  print(out.decode().strip()); raise SystemExit
+          print(next(d["udid"] for d in devices[runtime] if d["name"].startswith("iPhone")))
+          PY
+          )
           echo "Simulator: $UDID"
+          xcrun simctl list devices | grep "$UDID"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: Unit tests

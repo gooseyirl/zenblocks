@@ -74,6 +74,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete ios-simulator-build --yes --cleanup-tag || true
+          # The tag goes on main: GITHUB_TOKEN may not create a tag on a branch
+          # commit that changes workflow files. The notes name the real commit.
           gh release create ios-simulator-build ZenBlocks-Simulator.zip \
-            --prerelease --target "$GITHUB_SHA" --title "iOS Simulator build" \
+            --prerelease --target "${{ github.event.repository.default_branch }}" --title "iOS Simulator build" \
             --notes "Zen Blocks for the iOS Simulator, built from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Unzip, start Simulator (Xcode > Open Developer Tool > Simulator), then drag ZenBlocks.app onto the simulated phone."

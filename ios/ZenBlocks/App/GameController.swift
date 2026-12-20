@@ -123,6 +123,10 @@ final class GameController: ObservableObject, GameViewListener {
         updateHud()
 
         #if DEBUG
+        if let name = UserDefaults.standard.string(forKey: "ZBStore") {
+            runStoreScene(name)
+            return
+        }
         if let mode = UserDefaults.standard.string(forKey: "ZBDemo") {
             runDemo(mode)
             return
@@ -159,7 +163,7 @@ final class GameController: ObservableObject, GameViewListener {
 
     /** Adds the time since the clock started to the level, and restarts it. */
     private func tickClock() {
-        if clockStart == 0 { return }
+        if clockStart == 0 || demo { return }
         let now = ProcessInfo.processInfo.systemUptime
         let ms = Int64((now - clockStart) * 1000)
         if !game.isLevelComplete { pendingPlayMs += ms }
@@ -219,7 +223,7 @@ final class GameController: ObservableObject, GameViewListener {
         if result.levelComplete {
             sounds.levelComplete()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
-                if self.prefs.breathingOn { self.showBreath() } else { self.showLevelComplete(animate: true) }
+                if self.prefs.breathingOn && !self.demo { self.showBreath() } else { self.showLevelComplete(animate: true) }
             }
         }
     }
@@ -513,6 +517,113 @@ final class GameController: ObservableObject, GameViewListener {
      * (and optionally `-ZBMoves n`, `-ZBScene n`) to open straight on that
      * screen with a game played by a seeded random player. Nothing is saved.
      */
+    /**
+     * App Store screenshots: launch with `-ZBStore drag|clear|twilight|complete|settings`.
+     * The same scenes as the Play Store shots (.github/scripts/store_scenes.py):
+     * exact boards and trays, then the same move a player would make.
+     */
+    private func runStoreScene(_ name: String) {
+        struct StoreScene {
+            var levels: Int
+            var phase: Double
+            var board: [String]
+            var save: (String) -> String
+        }
+        // v4|level|placed|levelScore|total|combo|movesSinceClear|lines|board|tray|levelTimeMs|length|records|complete
+        func v4(_ level: Int, _ placed: Int, _ score: Int, _ total: Int, _ lines: Int, tray: String,
+                time: Int, best: Int, fastest: Int) -> (String) -> String {
+            return { board in "v4|\(level)|\(placed)|\(score)|\(total)|0|0|\(lines)|\(board)|\(tray)|\(time)|100|100:\(best):\(fastest)|0" }
+        }
+        let drag = StoreScene(
+            levels: 5, phase: 0.02,
+            board: ["5.43..66",
+                    "55.3.766",
+                    ".1.4477.",
+                    "11.4....",
+                    "1..1.22.",
+                    "66...777",
+                    "..21..5.",
+                    ".2215.55"],
+            save: v4(6, 47, 1240, 9870, 19, tray: "3:2,9:4,26:6", time: 151_000, best: 2310, fastest: 288_000))
+        let scenes: [String: StoreScene] = [
+            "drag": drag,
+            "clear": drag,
+            "twilight": StoreScene(
+                levels: 12, phase: 0.86,
+                board: ["........",
+                        ".66..33.",
+                        ".61..23.",
+                        "..1..2..",
+                        "..7447..",
+                        ".......5",
+                        "4....155",
+                        "44...1.5"],
+                save: v4(11, 72, 2140, 24410, 33, tray: "13:0,5:3,25:5", time: 240_000, best: 3380, fastest: 271_000)),
+            "complete": StoreScene(
+                levels: 8, phase: 0.45,
+                board: ["..2.....",
+                        ".22..6..",
+                        "....66..",
+                        "3......4",
+                        "33...7.4",
+                        ".....7..",
+                        ".1......",
+                        "1135555."],
+                save: v4(8, 100, 3110, 17450, 40, tray: "0:1,9:2,3:3", time: 312_000, best: 3120, fastest: 288_000)),
+            "settings": StoreScene(
+                levels: 3, phase: 0.62,
+                board: ["........",
+                        "........",
+                        "...22...",
+                        "..1..3..",
+                        "..1..3..",
+                        "...44...",
+                        "........",
+                        "........"],
+                save: v4(3, 28, 610, 3890, 9, tray: "9:5,4:0,22:2", time: 80_000, best: 1450, fastest: 301_000)),
+        ]
+        guard let s = scenes[name], let loaded = GameSave.decode(s.save(s.board.joined())) else {
+            runDemo("play")
+            return
+        }
+        demo = true
+        sounds.enabled = false
+        game = loaded
+        prefs.statLevels = s.levels
+        prefs.backgroundPhase = s.phase
+        shownPhase = s.phase
+        scene = ZenScene.forLevels(s.levels)
+        previousScene = scene
+        sceneMix = 1
+        sceneView.setAmbient(scene.ambient, fade: false)
+        soundSet = SoundFx.SoundSet.byIndex(0)
+        gameView.game = game
+        applyBackground()
+        updateHud()
+        welcomeShowing = false
+        contentVisible = true
+        // Moves wait until the board is laid out and the tray has drifted in.
+        let view = gameView
+        switch name {
+        case "drag":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                view.demoHold(slot: 0, row: 5, col: 2, nudge: CGPoint(x: 0.4, y: -0.37))
+            }
+        case "clear":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                view.demoDrop(slot: 0, row: 5, col: 2)
+                view.demoFreeze(afterMs: 250)
+            }
+        case "complete":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                view.demoDrop(slot: 0, row: 7, col: 7)
+            }
+        case "settings":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.settingsShowing = true }
+        default: break
+        }
+    }
+
     private func runDemo(_ mode: String) {
         demo = true
         sounds.enabled = false

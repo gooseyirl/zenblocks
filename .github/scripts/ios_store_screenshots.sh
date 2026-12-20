@@ -10,32 +10,34 @@ BUNDLE=com.gooseco.zenblocks
 SCENES="01-drag:drag 02-clear:clear 03-twilight:twilight 04-level-complete:complete 05-settings:settings"
 mkdir -p work
 
-RUNTIME=$(xcrun simctl list runtimes -j | "$PY" -c '
-import json, re, sys
-rs = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
-print(max(rs, key=lambda r: [int(x) for x in re.findall(r"\d+", r["version"])])["identifier"])')
-echo "Runtime: $RUNTIME"
-
-# Device types to try, newest first: the largest iPhones, then the 13" iPads.
+# Device types to try, largest iPhones then 13" iPads, newest first, each with
+# the newest iOS runtime that supports it (some runtimes are for one device only).
 candidates() {
-  xcrun simctl list devicetypes -j | "$PY" -c '
-import json, re, sys
+  "$PY" -c '
+import json, re, subprocess, sys
 kind = sys.argv[1]
-types = json.load(sys.stdin)["devicetypes"]
+data = {}
+for what in ("devicetypes", "runtimes"):
+    data.update(json.loads(subprocess.check_output(["xcrun", "simctl", "list", "-j", what])))
+def nums(s): return [int(x) for x in re.findall(r"\d+", s)]
+runtimes = [r for r in data["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
 pats = [r"iPhone \d+ Pro Max", r"iPhone \d+ Plus"] if kind == "iphone" else [r"iPad Pro 13-inch \(M\d+\)", r"iPad Pro \(12\.9-inch\).*"]
 for pat in pats:
-    hit = [t for t in types if re.fullmatch(pat, t["name"])]
-    hit.sort(key=lambda t: [int(x) for x in re.findall(r"\d+", t["name"])], reverse=True)
+    hit = [t for t in data["devicetypes"] if re.fullmatch(pat, t["name"])]
+    hit.sort(key=lambda t: nums(t["name"]), reverse=True)
     for t in hit:
-        print(t["identifier"] + "|" + t["name"])
+        ok = [r for r in runtimes if any(d["identifier"] == t["identifier"] for d in r.get("supportedDeviceTypes", []))]
+        if ok:
+            r = max(ok, key=lambda r: nums(r["version"]))
+            print(t["identifier"] + "|" + t["name"] + "|" + r["identifier"])
 ' "$1"
 }
 
 for kind in iphone ipad; do
   done_kind=0
-  while IFS='|' read -r -u 3 TYPE NAME; do
-    echo "== $kind: trying $NAME"
-    UDID=$(xcrun simctl create "ZB store $NAME" "$TYPE" "$RUNTIME" 2>/dev/null) || { echo "   not available on $RUNTIME"; continue; }
+  while IFS='|' read -r -u 3 TYPE NAME RUNTIME; do
+    echo "== $kind: trying $NAME on $RUNTIME"
+    UDID=$(xcrun simctl create "ZB store $NAME" "$TYPE" "$RUNTIME") || continue
     # One booted simulator at a time, so "booted" means this one.
     xcrun simctl shutdown all >/dev/null 2>&1 || true
     xcrun simctl boot "$UDID"

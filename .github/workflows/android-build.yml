@@ -1,15 +1,16 @@
 # Checks that the Android app still builds a release App Bundle (R8 on) and
 # that the unit tests pass, for every push and pull request. The bundle is
-# unsigned: signing and the Play upload happen in the release workflow.
+# unsigned: signing and the Play upload happen in "Release to Google Play".
+# App-specific extra checks go in .github/scripts/app_build_checks.sh.
 
 name: Android build check
 
 on:
   push:
     branches: ['main', 'claude/**']
-    paths: ['android/**', '.github/**']
+    paths: ['android/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
   pull_request:
-    paths: ['android/**', '.github/**']
+    paths: ['android/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
   workflow_dispatch:
 
 permissions:
@@ -22,7 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0   # tags too, for apps that take their version from git tags
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
 
       - uses: actions/setup-java@v5
         with:
@@ -41,6 +45,10 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace bundleRelease assembleRelease testDebugUnitTest
+
+      - name: App-specific checks
+        if: hashFiles('.github/scripts/app_build_checks.sh') != ''
+        run: bash .github/scripts/app_build_checks.sh
 
       - name: Save the unsigned bundle and R8 mapping
         uses: actions/upload-artifact@v5

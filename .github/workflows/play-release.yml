@@ -6,7 +6,7 @@
 # also runs it and uploads to the internal track.
 # Run "Release launch check" first: it opens the R8 build on an emulator.
 #
-# Bump versionCode (android/app/build.gradle.kts) before each release: Google Play rejects a versionCode it
+# Bump versionCode (android/app/build.gradle[.kts]) before each release: Google Play rejects a versionCode it
 # has already seen. One-time setup (secrets, Play service account) is in
 # .github/PLAY_RELEASE_SETUP.md.
 
@@ -43,7 +43,6 @@ permissions:
 env:
   # Tag pushes always upload to the internal track.
   UPLOAD_TO_PLAY: ${{ github.event_name == 'push' || inputs.destination == 'google play' }}
-  PACKAGE_NAME: com.gooseco.zenblocks
 
 jobs:
   release:
@@ -71,6 +70,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0   # full history and tags, in case the version comes from git tags
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
 
       - uses: actions/setup-java@v5
         with:
@@ -123,4 +125,4 @@ jobs:
 
       - name: Clean up signing files
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload.jks"
+        run: rm -f "$RUNNER_TEMP/upload.jks" android/local.properties

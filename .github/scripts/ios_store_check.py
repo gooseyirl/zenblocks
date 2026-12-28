@@ -9,6 +9,7 @@ sessions can't download artifacts). Exits 1 if the size is wrong.
 """
 import base64
 import io
+import os
 import pathlib
 import shutil
 import sys
@@ -22,8 +23,9 @@ SIZES = {
 
 kind, src, out, device = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4]
 files = sorted(src.glob("*.png"))
-if len(files) != 5:
-    sys.exit(f"expected 5 screenshots from {device}, got {len(files)}")
+want = int(os.environ.get("SHOT_COUNT", "5"))
+if len(files) != want:
+    sys.exit(f"expected {want} screenshots from {device}, got {len(files)}")
 images = {}
 for f in files:
     im = Image.open(f)

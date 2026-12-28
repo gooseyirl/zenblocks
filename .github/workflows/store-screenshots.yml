@@ -1,6 +1,7 @@
-# Takes the Play Store phone screenshots from the real app on an emulator and
-# commits them to android/play/screenshots/phone/ on the branch it ran on.
-# "Update Play store listing" uploads them. Run it after visual changes.
+# Takes the Play Store phone screenshots ($ANDROID_STORE_SHOTS in .github/app.env)
+# from the real app on an emulator and commits them to android/play/screenshots/phone/ on the branch it ran on.
+# "Update Play store listing" uploads them. Run it after visual changes; the
+# run's artifact also has them, with the icon and feature graphic, to download.
 
 name: Store screenshots
 
@@ -8,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/store-screenshots.yml', '.github/scripts/store_screenshots.sh', '.github/scripts/store_scenes.py']
+    paths: ['.github/workflows/store-screenshots.yml', '.github/scripts/store_screenshots.sh', '.github/scripts/android_scenes.sh', '.github/scripts/app_scene.sh', '.github/app.env', 'android/**/Demo*.kt']
 
 permissions:
   contents: write
@@ -24,7 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
 
       - uses: actions/setup-java@v5
         with:
@@ -65,13 +69,16 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: store-screenshots-${{ github.run_number }}
-          path: android/play/screenshots/phone/
+          path: |
+            android/play/screenshots/phone/
+            android/play/*.png
+            android/play/listing/
 
       - name: Commit screenshots to the branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add android/play/screenshots/phone
+          git add -A android/play/screenshots/phone
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git commit -m "Update Play Store screenshots"
           # The branch may have moved on while the emulator ran.

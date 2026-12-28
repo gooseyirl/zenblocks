@@ -24,6 +24,7 @@ view_bounds() {
   # uiautomator sometimes dumps before the window is ready (or a system
   # dialog is on top), so try a few times.
   for attempt in 1 2 3 4 5; do
+    dismiss_anr
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb pull /sdcard/ui.xml work/ui.xml >/dev/null 2>&1 || true
     if python3 "$SCENES" bounds work/ui.xml "$1" 2>/dev/null; then return 0; fi

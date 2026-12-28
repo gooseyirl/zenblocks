@@ -1,15 +1,23 @@
-# Installs the R8 release build on an emulator, opens it, plays a few moves by
-# dragging pieces onto the board, and prints any crash with the stack trace
-# de-obfuscated. Screenshots are attached to the run. Run it before promoting
-# a release: unit tests and the build check don't catch R8 crashes.
+# Installs the R8 release build on an emulator, opens it, runs the app's own
+# steps (.github/scripts/app_launch_steps.sh, if there is one), relaunches it,
+# and prints any crash with the stack trace de-obfuscated. Screenshots go in
+# the log as "SHOT" lines and in the run's artifact. Run it before promoting a
+# release: unit tests and the build check don't catch R8 crashes.
+# "Upgrade from" (a git tag or commit of an older release) also installs that
+# version first and checks the new one opens over its data.
 
 name: Release launch check
 
 on:
   workflow_dispatch:
+    inputs:
+      upgrade_from:
+        description: "Older release to upgrade from (git tag or commit; empty = fresh install only)"
+        required: false
+        default: ''
   push:
     branches: ['claude/**']
-    paths: ['android/**', '.github/workflows/launch-check.yml', '.github/scripts/launch_check.sh']
+    paths: ['android/**', '.github/workflows/launch-check.yml', '.github/scripts/launch_check.sh', '.github/scripts/app_launch_steps.sh']
 
 permissions:
   contents: read
@@ -21,7 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
 
       - uses: actions/setup-java@v5
         with:
@@ -30,24 +41,33 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
         with:
-          # By default only main writes the Gradle cache, so branch builds
-          # re-download every dependency and sometimes hit Maven Central's
-          # rate limit (HTTP 429). Let branch builds save their own cache too.
           cache-read-only: false
 
-      - name: Build the release APK with a throwaway signing key
-        working-directory: android
+      - name: Throwaway signing key (the same for both builds, so the upgrade installs)
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storepass testpass -keypass testpass \
             -alias test -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=test"
+          echo "SIGN=-Pandroid.injected.signing.store.file=$RUNNER_TEMP/test.jks -Pandroid.injected.signing.store.password=testpass -Pandroid.injected.signing.key.alias=test -Pandroid.injected.signing.key.password=testpass" >> "$GITHUB_ENV"
+
+      - name: Build the older release
+        if: inputs.upgrade_from != ''
+        env:
+          OLD: ${{ inputs.upgrade_from }}
+        run: |
+          git worktree add "$RUNNER_TEMP/old" "$OLD"
+          cd "$RUNNER_TEMP/old/android"
+          sed -i '/org.gradle.java.home/d' gradle.properties || true
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/test.jks" \
-            -Pandroid.injected.signing.store.password=testpass \
-            -Pandroid.injected.signing.key.alias=test \
-            -Pandroid.injected.signing.key.password=testpass
+          ./gradlew --no-daemon assembleRelease $SIGN
+          cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/old.apk"
+
+      - name: Build this release
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease $SIGN
           cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/new.apk"
-          cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/mapping.txt"
+          cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/mapping.txt" || touch "$GITHUB_WORKSPACE/mapping.txt"
 
       - name: Pillow (shrinks screenshots for the log)
         run: python3 -m pip install --quiet --user --break-system-packages pillow || python3 -m pip install --quiet --user pillow || true
@@ -58,7 +78,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Launch and play on emulator
+      - name: Launch on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

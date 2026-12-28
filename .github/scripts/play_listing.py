@@ -2,10 +2,14 @@
 """Uploads the Play Store listing from the repo: title, short and full
 description, icon, feature graphic and phone screenshots.
 
-Usage: play_listing.py PACKAGE PLAY_DIR [--check]
+Usage: play_listing.py PACKAGE PLAY_DIR [--check | --pull]
 PLAY_DIR holds listing/<language>/{title,short_description,full_description}.txt,
 ic_launcher_512.png, feature_graphic.png and screenshots/phone/*.png.
 --check only validates the files against Play's limits (no upload, no key).
+--pull  downloads the live listing (text for every language, and the default
+        language's icon and feature graphic) into PLAY_DIR, and the live phone
+        screenshots into PLAY_DIR/screenshots/live/ for comparison, so the repo
+        starts from what is on the store. Changes nothing on Play.
 Reads the service account key from $PLAY_SERVICE_ACCOUNT_JSON.
 """
 import glob
@@ -66,14 +70,7 @@ def check(resp):
     return resp.json() if resp.text else {}
 
 
-def main():
-    package, play_dir = sys.argv[1], sys.argv[2]
-    listings = read_listing(play_dir)
-    images = read_images(play_dir)
-    print(f"Listing OK: {', '.join(listings)}; {len(images['phoneScreenshots'])} screenshots.")
-    if "--check" in sys.argv:
-        return
-
+def session_from_env():
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
 
@@ -81,7 +78,85 @@ def main():
         json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"]),
         scopes=["https://www.googleapis.com/auth/androidpublisher"],
     )
-    session = AuthorizedSession(creds)
+    return AuthorizedSession(creds)
+
+
+def pull(package, play_dir):
+    session = session_from_env()
+    edit = check(session.post(f"{API}/{package}/edits"))["id"]
+    base = f"{API}/{package}/edits/{edit}"
+    try:
+        default = check(session.get(f"{base}/details")).get("defaultLanguage", "en-US")
+        listings = check(session.get(f"{base}/listings")).get("listings", [])
+        if not listings:
+            sys.exit("The app has no store listing on Play yet.")
+        for l in listings:
+            lang = l["language"]
+            d = os.path.join(play_dir, "listing", lang)
+            os.makedirs(d, exist_ok=True)
+            for name, key in (("title", "title"), ("short_description", "shortDescription"), ("full_description", "fullDescription")):
+                with open(os.path.join(d, f"{name}.txt"), "w", encoding="utf-8") as f:
+                    f.write(l.get(key, "").strip() + "\n")
+            print(f"{lang}: text saved")
+
+        def fetch(image_type):
+            images = check(session.get(f"{base}/listings/{default}/{image_type}")).get("images", [])
+            out = []
+            for im in images:
+                url = im["url"]
+                r = session.get(url + "=s0") if "=" not in url.rsplit("/", 1)[-1] else session.get(url)
+                if not r.ok:
+                    r = session.get(url)
+                if not r.ok:
+                    check(r)
+                out.append(r.content)
+            return out
+
+        for image_type, path in (("icon", "ic_launcher_512.png"), ("featureGraphic", "feature_graphic.png")):
+            got = fetch(image_type)
+            if got:
+                save_png(got[0], os.path.join(play_dir, path))
+                print(f"{image_type} saved")
+        # The live screenshots go beside the repo's own (screenshots/phone/,
+        # made by "Store screenshots"), for comparison; they aren't uploaded.
+        shots_dir = os.path.join(play_dir, "screenshots", "live")
+        shots = fetch("phoneScreenshots")
+        if shots:
+            os.makedirs(shots_dir, exist_ok=True)
+            for old in glob.glob(os.path.join(shots_dir, "*.png")):
+                os.remove(old)
+            for i, data in enumerate(shots, 1):
+                save_png(data, os.path.join(shots_dir, f"{i:02d}-play.png"))
+            print(f"phoneScreenshots x{len(shots)} saved")
+    finally:
+        session.delete(base)   # nothing was changed; drop the edit
+
+
+def save_png(data, path):
+    """Saves image bytes as an RGB PNG (Play serves JPEG or WebP at times)."""
+    import io
+    from PIL import Image
+    im = Image.open(io.BytesIO(data))
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        flat = Image.new("RGB", im.size, (255, 255, 255))
+        flat.paste(im, mask=im.getchannel("A"))
+        im = flat
+    im.convert("RGB").save(path, "PNG")
+
+
+def main():
+    package, play_dir = sys.argv[1], sys.argv[2]
+    if "--pull" in sys.argv:
+        pull(package, play_dir)
+        return
+    listings = read_listing(play_dir)
+    images = read_images(play_dir)
+    print(f"Listing OK: {', '.join(listings)}; {len(images['phoneScreenshots'])} screenshots.")
+    if "--check" in sys.argv:
+        return
+
+    session = session_from_env()
     edit = check(session.post(f"{API}/{package}/edits"))["id"]
     base = f"{API}/{package}/edits/{edit}"
     upload_base = f"{UPLOAD}/{package}/edits/{edit}"

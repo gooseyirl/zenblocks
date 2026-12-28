@@ -1,6 +1,7 @@
-# Takes the App Store screenshots (6.9"/6.7" iPhone and 13" iPad, portrait)
-# from the real app in the iOS Simulator and commits them to
-# ios/screenshots/iphone/ and ios/screenshots/ipad/ on the branch it ran on.
+# Takes the App Store screenshots ($IOS_STORE_SHOTS in .github/app.env;
+# 6.9"/6.7" iPhone, and 13" iPad if IOS_DEVICES has ipad, portrait) from the
+# real app in the iOS Simulator and commits them to ios/screenshots/<device>/
+# on the branch it ran on.
 # Run it after visual changes. Each screenshot is also printed to the log as
 # a small base64 JPEG on a line starting "SHOT ".
 
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/ios-store-screenshots.yml', '.github/scripts/ios_store_screenshots.sh', '.github/scripts/ios_store_check.py']
+    paths: ['.github/workflows/ios-store-screenshots.yml', '.github/scripts/ios_store_screenshots.sh', '.github/scripts/ios_store_check.py', '.github/app.env', 'ios/**/Demo*.swift']
 
 permissions:
   contents: write
@@ -25,6 +26,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
 
       - name: Choose Xcode
         run: |
@@ -45,10 +49,10 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild build -project ZenBlocks.xcodeproj -scheme ZenBlocks -configuration Debug \
+          xcodebuild build -project "$IOS_PROJECT" -scheme "$IOS_SCHEME" -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd \
             CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -50
-          echo "APP=$PWD/build/dd/Build/Products/Debug-iphonesimulator/ZenBlocks.app" >> "$GITHUB_ENV"
+          echo "APP=$(ls -d "$PWD"/build/dd/Build/Products/Debug-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
 
       - name: Take screenshots
         run: bash .github/scripts/ios_store_screenshots.sh

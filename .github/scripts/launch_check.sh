@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Installs the release APK, opens it, drags pieces from the tray onto the
-# board for a while, and records any crash. Screenshots go to screenshots/.
+# Runs in the emulator job of launch-check.yml. Installs the release APK
+# (over old.apk first, if the run built one), opens it, runs the app's own
+# steps from .github/scripts/app_launch_steps.sh if there is one, then a cold
+# relaunch, and records any crash in crash.txt.
+# Screenshots go to screenshots/ and into the log as "SHOT <name> <base64>".
+# app_launch_steps.sh can use: shot NAME, check NAME, dump, tap_text "Text|Other",
+# and set FAILED=1 to fail the run.
 set -u
-PKG=com.gooseco.zenblocks
+PKG=$PACKAGE_NAME
+FAILED=0
 mkdir -p screenshots
 shot() {
   adb exec-out screencap -p > "screenshots/$1.png" || return 0
-  # Also print a small JPEG into the log, so the screenshots can be looked at
-  # from places that can read logs but not download artifacts.
   python3 - "screenshots/$1.png" "screenshots/$1.jpg" <<'PY' && echo "SHOT $1 $(base64 -w0 "screenshots/$1.jpg")"
 import sys
 from PIL import Image
@@ -19,63 +23,56 @@ PY
 check() {
   echo "----- crash buffer ($1) -----"
   adb logcat -d -b crash | tee -a crash.txt
-  if adb shell pidof "$PKG" >/dev/null; then echo "RESULT $1: running"; else echo "RESULT $1: NOT RUNNING"; fi
+  if adb shell pidof "$PKG" >/dev/null; then echo "RESULT $1: running"; else echo "RESULT $1: NOT RUNNING"; FAILED=1; fi
+}
+dump() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
+}
+# tap_text "Start" taps the first view whose text (or description) starts with it.
+tap_text() {
+  dump
+  if P=$(python3 .github/scripts/ui_find.py ui.xml text "$1"); then
+    adb shell input tap $P
+    sleep 1.5
+  else
+    echo "No view with text $1"
+    return 1
+  fi
+}
+# The launcher activity, e.g. com.example/.MainActivity
+component() {
+  adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN \
+    -c android.intent.category.LAUNCHER "$PKG" | tail -1 | tr -d '\r'
+}
+launch() {
+  adb logcat -c
+  adb shell am start -W -n "$(component)" || true
+  sleep "${1:-8}"
 }
 
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+
+if [ -f old.apk ]; then
+  adb install -r old.apk
+  launch 10; shot old-version; check old-version
+  adb install -r new.apk
+  launch 10; shot upgrade; check upgrade
+  adb uninstall "$PKG"
+fi
+
 adb install -r new.apk
-adb logcat -c
-adb shell am start -W -n "$PKG/.MainActivity" || true
-sleep 12
-# The ad consent form may cover the game in some regions; back out of it.
+launch 8
 shot launch
 check launch
 
-# Past the welcome screen (Begin / Continue).
-start_game() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
-  if B=$(python3 .github/scripts/store_scenes.py bounds ui.xml "text=Begin|Continue"); then
-    read -r L T R BT <<< "$B"
-    adb shell input tap $(( (L + R) / 2 )) $(( (T + BT) / 2 ))
-    sleep 2
-  else
-    echo "No Begin/Continue button found"
-  fi
-}
-start_game
-shot game
+if [ -f .github/scripts/app_launch_steps.sh ]; then
+  . .github/scripts/app_launch_steps.sh
+fi
 
-# Screen size, to aim drags at the tray (bottom) and the board (middle).
-read -r W H < <(adb shell wm size | awk -F'[ x]' '/Physical/ {print $3, $4}')
-echo "Screen ${W}x${H}"
-for round in $(seq 1 12); do
-  for slot in 0 1 2; do
-    sx=$(( W * (2 * slot + 1) / 6 ))
-    sy=$(( H * 82 / 100 ))
-    ex=$(( W * (15 + (round * 37 + slot * 23) % 70) / 100 ))
-    ey=$(( H * (40 + (round * 13 + slot * 29) % 30) / 100 ))
-    adb shell input swipe "$sx" "$sy" "$ex" "$ey" 450
-    sleep 0.6
-  done
-  [ "$round" = 2 ] && shot after-a-few-moves
-done
-sleep 2
-shot after-playing
-check after-playing
-
-# Rotate mid-game and back.
-adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1
-sleep 3
-shot landscape
-adb shell settings put system user_rotation 0
-sleep 2
-check rotation
-
-# Relaunch: the saved game must load.
 adb shell am force-stop "$PKG"
-adb shell am start -W -n "$PKG/.MainActivity" || true
-sleep 6
-start_game
+launch 6
 shot relaunch
 check relaunch
+exit $FAILED

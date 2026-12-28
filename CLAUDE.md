@@ -51,6 +51,19 @@ Mac simulator and prints screenshots as `SHOT <name> <base64 jpeg>` log lines.
 Paul archives and uploads from Xcode himself; keep `MARKETING_VERSION` equal to
 Android's `versionName`.
 
+App Review demo video (standard for every iOS app, answers Guideline 2.1):
+`ios/ZenBlocksUITests/ReviewDemoUITests.swift` (ReviewDemo scheme only)
+starts on the Home Screen, taps the icon, Begin, drags two lines that clear
+the bottom row, a square, then opens Settings. The
+`.github/scripts/app_review_demo.sh` hook saves an empty board with the tray
+`7:0,3:2,9:4`; the test reads the board and slot positions from `GameView`'s
+Debug-only accessibility value. `bash .github/scripts/record_ios_review_demo.sh`
+(with `.github/app.env` or `IOS_PROJECT` and `IOS_BUNDLE_ID` set) records it on
+the newest iPhone Pro Max simulator to `ios/review-demo.mp4` (gitignored) and
+checks H.264, 20 to 35 s, under 100 MB. `iOS review demo video` does the same
+in CI on `v*` tags and attaches it as an artifact. Answers to Apple's standard
+review questions are in `ios/app-review-notes.txt`.
+
 The never-lose guarantee is tested in `app/src/test/.../NeverLoseTest.kt`
 (random and worst-possible players over many levels), and on iOS in
 `ios/ZenBlocksTests/NeverLoseTests.swift`. Keep both passing.

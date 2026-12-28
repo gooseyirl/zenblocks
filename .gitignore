@@ -31,6 +31,8 @@ ios/*.xcworkspace
 ios/**/*.xcuserstate
 ios/**/xcuserdata/
 *.mobileprovision
+# App Review demo video (record_ios_review_demo.sh); CI keeps it as an artifact
+ios/review-demo.mp4
 
 # General
 *.log

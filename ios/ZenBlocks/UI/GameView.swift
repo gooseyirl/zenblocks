@@ -197,6 +197,11 @@ final class GameView: UIView {
         cell = boardRect.width / CGFloat(boardSize)
         let slot = slotRects[0]
         trayCell = min(cell * 0.62, min(slot.width, slot.height) / 5.2)
+        #if DEBUG
+        // For ReviewDemoUITests: board left, top, square size, then each tray slot's centre.
+        accessibilityValue = ([boardRect.minX, boardRect.minY, cell] + slotRects.flatMap { [$0.midX, $0.midY] })
+            .map { String(format: "%.1f", $0) }.joined(separator: ",")
+        #endif
         // A rotation mid-drag would leave the piece in a stale place.
         if bounds.size != laidOutSize {
             laidOutSize = bounds.size

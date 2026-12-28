@@ -1,0 +1,11 @@
+Zen Blocks is a relaxing block-placement puzzle for anyone who wants a calm few minutes (rated 4+). Drag pieces from the tray onto the 8x8 board; full rows and columns clear. There is no game over.
+
+Setup and access: no account, login or setup is needed. Open the app and tap Begin. Settings is the gear icon at the top right. A demo video is attached.
+
+External services and data: none. The app is 100% offline and on-device; it has no network access, no analytics, no ads, and collects no data.
+
+Regional differences: none. The app is identical in all regions.
+
+Regulated industry or protected third-party content: none. All art and sounds are original to the app.
+
+In-App Purchases: none. The app is paid upfront and has no subscriptions or in-app purchases.

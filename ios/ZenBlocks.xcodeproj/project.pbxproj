@@ -14,12 +14,20 @@
 			remoteGlobalIDString = 2B0000000000000000000101;
 			remoteInfo = ZenBlocks;
 		};
+		D15F62615B54FFA9B4972DBD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2B0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2B0000000000000000000101;
+			remoteInfo = ZenBlocks;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		2B0000000000000000000011 /* ZenBlocks.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZenBlocks.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B0000000000000000000012 /* ZenBlocksTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZenBlocksTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B0000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		EBA691CCE7FCF71D47F77EBA /* ZenBlocksUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZenBlocksUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -31,6 +39,11 @@
 		2B0000000000000000000022 /* ZenBlocksTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ZenBlocksTests;
+			sourceTree = "<group>";
+		};
+		1BF29C431436F28DB896CAA8 /* ZenBlocksUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ZenBlocksUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -50,6 +63,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DFEA4F496EFBA09799A086E6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -59,6 +79,7 @@
 				2B0000000000000000000013 /* Info.plist */,
 				2B0000000000000000000021 /* ZenBlocks */,
 				2B0000000000000000000022 /* ZenBlocksTests */,
+				1BF29C431436F28DB896CAA8 /* ZenBlocksUITests */,
 				2B0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -68,6 +89,7 @@
 			children = (
 				2B0000000000000000000011 /* ZenBlocks.app */,
 				2B0000000000000000000012 /* ZenBlocksTests.xctest */,
+				EBA691CCE7FCF71D47F77EBA /* ZenBlocksUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -120,6 +142,29 @@
 			productReference = 2B0000000000000000000012 /* ZenBlocksTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		DE44212DCC9BB22B6DD6EBE6 /* ZenBlocksUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1D834780D5062ADDABEEA5EA /* Build configuration list for PBXNativeTarget "ZenBlocksUITests" */;
+			buildPhases = (
+				AB021B26DD5E74CA83B2E875 /* Sources */,
+				DFEA4F496EFBA09799A086E6 /* Frameworks */,
+				1064342EA0CA4256731863BE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B454596DD80A6729E7A4FA2B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1BF29C431436F28DB896CAA8 /* ZenBlocksUITests */,
+			);
+			name = ZenBlocksUITests;
+			packageProductDependencies = (
+			);
+			productName = ZenBlocksUITests;
+			productReference = EBA691CCE7FCF71D47F77EBA /* ZenBlocksUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -130,6 +175,10 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					DE44212DCC9BB22B6DD6EBE6 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 2B0000000000000000000101;
+					};
 					2B0000000000000000000101 = {
 						CreatedOnToolsVersion = 16.0;
 					};
@@ -155,6 +204,7 @@
 			targets = (
 				2B0000000000000000000101 /* ZenBlocks */,
 				2B0000000000000000000102 /* ZenBlocksTests */,
+				DE44212DCC9BB22B6DD6EBE6 /* ZenBlocksUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -168,6 +218,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		2B0000000000000000000213 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1064342EA0CA4256731863BE /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -191,6 +248,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AB021B26DD5E74CA83B2E875 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -198,6 +262,11 @@
 			isa = PBXTargetDependency;
 			target = 2B0000000000000000000101 /* ZenBlocks */;
 			targetProxy = 2B0000000000000000000301 /* PBXContainerItemProxy */;
+		};
+		B454596DD80A6729E7A4FA2B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2B0000000000000000000101 /* ZenBlocks */;
+			targetProxy = D15F62615B54FFA9B4972DBD /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -361,6 +430,40 @@
 			};
 			name = Release;
 		};
+		4FC9CFF8E817FF48E9262EAF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RG72PZGLF9;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gooseco.zenblocks.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ZenBlocks;
+			};
+			name = Debug;
+		};
+		FC40F0CA7DC301C131300968 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RG72PZGLF9;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gooseco.zenblocks.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ZenBlocks;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -387,6 +490,15 @@
 			buildConfigurations = (
 				2B0000000000000000000521 /* Debug */,
 				2B0000000000000000000522 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1D834780D5062ADDABEEA5EA /* Build configuration list for PBXNativeTarget "ZenBlocksUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4FC9CFF8E817FF48E9262EAF /* Debug */,
+				FC40F0CA7DC301C131300968 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
